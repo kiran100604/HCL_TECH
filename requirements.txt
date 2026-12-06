@@ -1,0 +1,80 @@
+# HCL AI Commerce Hackathon - shared dependencies
+# Python 3.11 or 3.12 recommended.
+#
+# Setup (Windows PowerShell):
+#   python -m venv .venv
+#   .venv\Scripts\Activate.ps1
+#   python -m pip install --upgrade pip
+#   pip install -r requirements.txt
+#
+# Setup (macOS/Linux):
+#   python3 -m venv .venv && source .venv/bin/activate
+#   pip install -r requirements.txt
+#
+# Ranges are used (not exact pins) because we haven't locked versions yet.
+# Once everything works, one person runs `pip freeze > requirements.lock.txt`
+# and the team installs from that file for exact consistency.
+
+# ---------- LLM providers / SDKs ----------
+openai>=1.40            # OpenAI + Azure OpenAI (AzureOpenAI client)
+anthropic>=0.40         # Claude API
+tiktoken>=0.7           # token counting / chunk sizing
+
+# ---------- Orchestration / agentic frameworks ----------
+langchain>=0.3
+langchain-openai>=0.2
+langchain-community>=0.3
+langgraph>=0.2          # multi-step / agentic workflows
+semantic-kernel>=1.0    # Microsoft Semantic Kernel
+mcp>=1.0                # Model Context Protocol (build MCP servers/clients)
+
+# ---------- RAG: embeddings + vector stores ----------
+chromadb>=0.5           # local vector DB, no server needed
+faiss-cpu>=1.8          # alternative local vector index
+# sentence-transformers>=3.0   # local embeddings (pulls in torch, ~2GB; uncomment only if needed)
+numpy>=1.26
+scikit-learn>=1.5       # TF-IDF / similarity / classification baselines
+
+# ---------- Document ingestion (order capture from PDF/Excel/email) ----------
+pypdf>=4.0
+pdfplumber>=0.11        # table extraction from PDFs
+openpyxl>=3.1           # .xlsx
+python-docx>=1.1        # .docx
+pandas>=2.2
+beautifulsoup4>=4.12    # HTML emails / scraping
+lxml>=5.0
+
+# ---------- Backend / API layer (commerce + OMS mock services) ----------
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.8           # structured LLM output + validation
+pydantic-settings>=2.4
+httpx>=0.27             # async HTTP client for Commerce/OMS REST calls
+requests>=2.32
+gql[httpx]>=3.5         # GraphQL client (Adobe Commerce / Magento GraphQL)
+strawberry-graphql>=0.240   # expose our own GraphQL API (optional)
+tenacity>=9.0           # retries for flaky LLM/API calls
+python-multipart>=0.0.9 # file upload endpoints (order PDFs, spreadsheets)
+
+# ---------- Databases ----------
+SQLAlchemy>=2.0
+PyMySQL>=1.1            # MySQL (Magento)
+psycopg2-binary>=2.9    # PostgreSQL
+pymongo>=4.8            # MongoDB
+pyodbc>=5.1             # SQL Server (needs ODBC driver installed on the OS)
+
+# ---------- Demo UI ----------
+streamlit>=1.38         # fastest way to demo chat / copilot UIs
+# gradio>=4.40          # alternative to streamlit
+
+# ---------- Config, logging, utilities ----------
+python-dotenv>=1.0      # load API keys from .env (never commit .env)
+rich>=13.7
+PyYAML>=6.0
+Faker>=28.0             # synthetic catalog / order / customer data
+
+# ---------- Testing & code quality ----------
+pytest>=8.3
+pytest-asyncio>=0.24
+respx>=0.21             # mock httpx calls to Commerce/OMS
+ruff>=0.6               # lint + format
