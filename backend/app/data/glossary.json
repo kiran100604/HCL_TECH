@@ -1,0 +1,22 @@
+[
+  {"term":"Co-payment","definition":"The share of an approved bill that you pay yourself."},
+  {"term":"Sum insured","definition":"The maximum amount the policy can pay for covered care during its stated period."},
+  {"term":"Pre-existing disease","definition":"A health condition you had before the policy began."},
+  {"term":"Waiting period","definition":"The time you must wait before some benefits can be used."},
+  {"term":"Restoration","definition":"A refill of cover after an eligible claim uses some of it."},
+  {"term":"Cashless","definition":"Treatment where the insurer settles eligible costs with a network hospital."},
+  {"term":"Reimbursement","definition":"A process where you pay the hospital first and request eligible costs back."},
+  {"term":"Free-look period","definition":"The time after receiving a policy when you may cancel under its stated refund rules."},
+  {"term":"Claim settlement ratio","definition":"The share of claims an insurer settled in the period shown."},
+  {"term":"Room rent limit","definition":"The highest daily room charge the plan allows."},
+  {"term":"Nominee","definition":"The person named to receive policy benefits when applicable."},
+  {"term":"Rider / add-on","definition":"Optional extra cover that costs more than the main plan."},
+  {"term":"Sub-limit","definition":"A smaller maximum payment for a specific service or expense."},
+  {"term":"Non-payable items","definition":"Bill items the policy does not include in its payment."},
+  {"term":"Underwriting","definition":"A review used to decide whether and on what terms an application can be accepted."},
+  {"term":"KYC","definition":"A check of identity details before an account or policy is approved."},
+  {"term":"Grace period","definition":"Extra time after renewal is due to renew while keeping eligible benefits already earned."},
+  {"term":"Portability","definition":"Moving to another insurer while carrying eligible policy history."},
+  {"term":"Premium","definition":"The amount paid to keep an insurance policy active."},
+  {"term":"Policy wording","definition":"The document that sets out what a policy covers and excludes."}
+]
