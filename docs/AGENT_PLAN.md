@@ -93,7 +93,7 @@ Build:
       Cards with status NOT_OFFERED / NOT_RATED_IN_DEMO show the server's message instead of a price.
    c. Breakdown drawer/page: every line of PremiumBreakdown (base, family factor ×1.65, age factor ×1.10,
       plan premium, online discount 5%, each add-on, taxes, total, monthly). Add-on toggles and a cover selector
-      call `/api/quotes/preview` again and show a "what changed" cue, e.g. "+₹8,531 because cover went from
+      call `/api/quotes/preview` again and show a "what changed" cue, e.g. "+₹8,105 because cover went from
       ₹10L to ₹20L" = difference of the two server totals. "Buy this plan" → login/register if anonymous.
    d. Compare `/compare?codes=...&members=...&cover=...`: side-by-side table, rows = premium + every PlanCard fact,
       cheapest premium and best value per row highlighted.
@@ -118,7 +118,7 @@ ACCEPTANCE CRITERIA (verify each yourself and report pass/fail with evidence):
 2. With mocks on, `npm run dev`: Quick quote (SELF 35, SPOUSE 33, SON 6, ₹10L, pin 411013) → Plans shows Family Shield ₹21,417,
    Care Plus ₹19,239, Premier ₹27,951, Care Basic ₹14,883.
 3. Breakdown for Family Shield shows 11,800 × 1.65 × 1.10 = ₹21,417; ticking both add-ons shows total ₹23,296 and
-   ~₹1,941/month; switching cover 10L → 20L shows "+₹8,531" cue.
+   ~₹1,941/month; switching cover 10L → 20L (no add-ons) shows a "+₹8,105" cue (total 20,346 → 28,451; plan premium 21,417 → 29,948).
 4. Compare with 3 plans renders; selecting a 4th is blocked with a message.
 5. Register form shows a server-style fieldError under PAN when the mock returns VALIDATION_FAILED for pan.
 6. `grep -rnE "\* *(familyFactor|ageFactor)|basePremium *\*" frontend/src` finds nothing (no premium arithmetic).
@@ -309,25 +309,31 @@ Commit on feat/frontend: "frontend: phase 2 purchase, policy, claims, ask".
 
 ```
 You are Agent C (content, data, QA) on the SecureShield team. Same ownership as Phase 1, plus you now own
-`backend/db/02_seed.sql`. First `git merge main`, then read:
+`backend/db/03_seed.sql`. First `git merge main`, then read:
 - backend/db/01_schema.sql (Main's schema: your seed must match it EXACTLY; do not edit it)
+- backend/db/02_reference.sql (Main's catalogue, rating and wording rows: already loaded, do NOT duplicate them;
+  cross-check every value against docs/SEED_DATA.md and report any mismatch as a bug for Main)
 - docs/CONTRACT.md §7 (seed logins), docs/SEED_DATA.md (your facts sheet)
 
 PHASE 2 GOAL: real seed data, an automated API smoke test of the spec scenarios, and a RAG eval runner.
 
 Build:
-1. `backend/db/02_seed.sql` (PostgreSQL 16; Postgres runs it once from /docker-entrypoint-initdb.d on a fresh volume, after 01_schema.sql):
-   - Insurer, the 4 plans, every rating_base row, rating_factor rows (FAMILY and AGE_BAND, version 1),
-     rating_config row, plan_wording rows (incl. Family Shield 2025.2 and 2026.1).
+1. `backend/db/03_seed.sql` (PostgreSQL 16; Postgres runs it once from /docker-entrypoint-initdb.d on a fresh volume,
+   after 01_schema.sql and 02_reference.sql). Look up plan ids by code (`(SELECT id FROM plan WHERE code='BG-FS')`),
+   never by number.
    - Users from CONTRACT.md §7 with password Demo@1234 hashed in SQL:
      `crypt('Demo@1234', gen_salt('bf', 10))` (add `CREATE EXTENSION IF NOT EXISTS pgcrypto;` at the top;
      the backend's Python `bcrypt` verifies $2a$ hashes). For seeded customer profiles set pan_encrypted to NULL,
-     pan_masked to the masked value, pan_hash to a unique placeholder like 'seed-priya' (Main allows this for seed
+     pan_masked to the masked value, pan_hash to a unique placeholder like 'seed-priya-nair' (Main allows this for seed
      users only), kyc_status VERIFIED, mobile_verified true.
    - Personas' quotes → proposals (ACCEPTED) → payments (SUCCESS, unique idempotency keys) → policies
-     (with policy_no, wording_version, start/end dates, continuous_since) → policy members → claims CL-26-0388,
+     (with policy_no, wording_version, start/end dates, continuous_since) → policy members → claims
      CL-26-0389, CL-26-0390, CL-26-0391, CL-26-0392 with documents and claim_events, all exactly as in SEED_DATA.md.
-   - Dates must make the spec's derived numbers true at business date 2026-11-25 (Neha: 679 days in force;
+     Do NOT seed CL-26-0388: the demo creates it live (scenario 12) and the claim sequence gives it that number.
+     Seed Neha's Care Plus POL-HF-25-001207 (individual, 10L, continuous_since 2025-01-14, 2026-01-14 → 2027-01-13,
+     wording 2025.1) and Priya's Family Shield POL-HF-25-003108 (start 2025-10-22, wording 2025.2, knee condition
+     declared at purchase). Seeded policies may have proposal_id NULL. policy_type is INDIVIDUAL or FAMILY_FLOATER.
+   - Dates must make the spec's derived numbers true at business date 2026-11-25 (Neha's claim admitted 2026-11-24 = day 679 from continuous_since 2025-01-14;
      Priya: day 399 of the 1,095-day 2025.2 waiting period; renewal in 49 days for the persona the spec names).
      Put a comment above each persona block showing the arithmetic.
    - Reset sequences after explicit ids (`SELECT setval(...)`).
@@ -344,13 +350,15 @@ Build:
    S2 Premier 5L → NOT_OFFERED; eldest 55 → NOT_RATED_IN_DEMO.
    S3 register a fresh user (random email/mobile/PAN each run), duplicate PAN → 409 DUPLICATE_PAN,
       bad PAN → 400 with fieldErrors[0].field == "pan". Login with wrong password → 401 generic message.
-   S4 proposal with hypertension → ACCEPTED; heart disease → REFERRED; age 70 adult → DECLINED; >20L → REFERRED.
+   S4 proposal with hypertension → ACCEPTED; heart disease → REFERRED; age 70 adult → DECLINED.
+      (>20L cover can't be quoted online, so that rule is covered by Main's unit tests; preview 25L must be NOT_RATED_IN_DEMO.)
    S5 pay a REFERRED proposal → 409. Pay ACCEPTED with key K twice (and 5 concurrent requests with key K) →
       same paymentId, exactly one policy. fail@okbank → FAILED, no policy; retry with new key → SUCCESS.
    S6 new policy dates 2026-11-26 → 2027-11-25, free-look 2026-12-25, wording 2026.1.
    S7 cancel-preview returns a refund before cancel; cancel → CANCELLED.
    S8 priya cannot GET neha's policy or claim (404); customer cannot call /api/staff/claims (403).
-   S9 CL-26-0388 eligibility payable 112500, routedTo SENIOR_CLAIMS_MANAGER; officer decision → 403
+   S9 raise Neha's cashless claim on POL-HF-25-001207 (Sunrise Care Hospital, admitted 2026-11-24, estimate 125000,
+      nonPayableItems CONSUMABLES 12500) → claimNo CL-26-0388 on a fresh DB, eligibility payable 112500, routedTo SENIOR_CLAIMS_MANAGER; officer decision → 403
       AUTHORITY_EXCEEDED; manager decision → 200. CL-26-0389 → not eligible, waiting period, version 2025.2.
    S10 knowledge: priya PED question → sources version 2025.2; customer asks authority matrix question →
       not-found; Singapore → not-found; response never contains "every claim is covered".
@@ -367,9 +375,9 @@ Build:
 4. `scripts/README.md`: how to run each script (PowerShell and bash).
 
 ACCEPTANCE CRITERIA:
-1. On a fresh DB volume (`docker compose down -v && docker compose up -d db`, ), Postgres applies
-   01_schema.sql + 02_seed.sql with no errors; `SELECT count(*)` per table matches what SEED_DATA.md says (list the counts).
-2. Logging in as all 5 seed users via `POST /api/auth/login` returns a token with the right role.
+1. On a fresh DB volume (`docker compose down -v && docker compose up -d db`), Postgres applies
+   01_schema.sql + 02_reference.sql + 03_seed.sql with no errors; `SELECT count(*)` per table matches what SEED_DATA.md says (list the counts).
+2. Logging in as all 6 seed users via `POST /api/auth/login` returns a token with the right role.
 3. `node scripts/smoke.mjs` runs to completion; every scenario whose endpoint exists PASSES; failures are
    reported to Main with exact request, expected and actual (that's a bug report, not your bug to fix in backend/).
 4. `node scripts/eval-rag.mjs` produces docs/eval-results.md (even if some answers fail).
