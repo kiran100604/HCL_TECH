@@ -162,9 +162,6 @@ export function HomePage() {
                 </label>
               ))}
             </div>
-            {cover > 2000000 && (
-              <p className="field-hint">Cover above ₹20 lakh needs medical tests and an underwriter review.</p>
-            )}
           </fieldset>
 
           <div className="grid-2">

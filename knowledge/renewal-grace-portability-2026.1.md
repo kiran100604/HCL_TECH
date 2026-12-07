@@ -1,12 +1,15 @@
 ---
 title: Renewal, Grace Period and Portability
-docType: POLICY_WORDING
+docType: PROCESS
 productLine: HEALTH
 version: "2026.1"
-effectiveDate: NOT IN SPEC
+effectiveDate: 2026-01-01
 audience: CUSTOMER
 ---
 # Renewal, Grace Period and Portability
 
-## Renewal and grace period
-SecureShield sends renewal reminders 30 days before a policy expires. A grace period of 30 days follows expiry. If the customer renews within that period, waiting periods already served are kept. Cover does not apply during the grace period itself. The customer therefore needs to renew within the stated period to preserve eligible waiting-period credit, while understanding that the expired policy does not provide cover during those days. The sample facts do not describe a separate portability procedure, documents, or deadlines, despite the document title mentioning portability. Ask the insurer for those details instead of inferring them. Renewal dates should be read from the customer's policy record.
+## Renewal reminders
+SecureShield sends a renewal reminder 30 days before your policy expires. The expiry date and the days left until renewal are shown in My policies.
+
+## Grace period
+There is a grace period of 30 days after expiry. If you renew within the grace period, you keep the waiting periods you have already served. Cover does not apply during the grace period, so treatment on those days cannot be claimed.

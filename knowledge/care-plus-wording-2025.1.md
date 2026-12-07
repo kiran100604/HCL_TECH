@@ -9,8 +9,11 @@ audience: CUSTOMER
 ---
 # Care Plus Policy Wording
 
-## Room and co-payment
-Care Plus wording version 2025.1 describes a single private room and no co-payment. The room rule means the plan's stated room category is a single private room; the supplied sample gives no daily rupee cap for that room. Care Plus has no co-payment in the catalogue, so the catalogue does not assign a percentage share of an otherwise eligible bill to the customer under that feature. These plan facts do not establish that every treatment or charge is payable. The policy's other terms and the eligibility of a claim still apply. If a customer asks for a room category or charge not described here, consult the complete policy wording rather than extending this summary.
+## Room rent and co-payment
+Care Plus covers a single private room. There is no co-payment, so you do not pay a fixed share of an eligible claim. Each claim is still checked against this policy wording.
 
-## Waiting periods and non-payable items
-Care Plus wording version 2025.1 has a three-year waiting period for pre-existing conditions, equal to 36 months. Consumables are deducted from the amount payable under this Care Plus wording. The waiting period applies to a condition that existed before cover, while the consumables rule identifies a category removed from the payable amount. For example, the SecureShield sample claim CL-26-0388 has an estimate of INR 1,25,000 with INR 12,500 of consumables, leaving a proposed INR 1,12,500 before a human decision. That example does not make every claim payable. The sample does not specify an initial illness waiting period for Care Plus; do not assume one from another plan's wording.
+## Waiting periods
+Under Care Plus, pre-existing conditions declared at purchase are covered after a 3-year (36-month) waiting period of continuous cover. An initial waiting period of 30 days applies to illness claims. The 30-day initial waiting period does not apply to accidents.
+
+## Non-payable items
+Under Care Plus, consumables are non-payable items. The cost of consumables is deducted from the payable amount of a claim, even when the rest of the claim is accepted.

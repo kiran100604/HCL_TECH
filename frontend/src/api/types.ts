@@ -36,8 +36,8 @@ export type AdvisorIntent = 'RECOMMEND' | 'COVERAGE_GUARANTEE' | 'OTHER'
 /** Plan codes from CONTRACT.md §3. Typed as string so unknown future codes from the server still flow through. */
 export type PlanCode = 'OI-CB' | 'OI-CP' | 'BG-FS' | 'HL-PH' | (string & {})
 
-/** Sum insured values the contract allows (5L–25L). */
-export type SumInsured = 500000 | 1000000 | 1500000 | 2000000 | 2500000
+/** Sum insured values offered online (CONTRACT.md §2). */
+export type SumInsured = 500000 | 1000000 | 2000000
 
 export type ErrorCode =
   | 'VALIDATION_FAILED'

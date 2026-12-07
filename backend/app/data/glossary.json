@@ -18,5 +18,8 @@
   {"term":"Grace period","definition":"Extra time after renewal is due to renew while keeping eligible benefits already earned."},
   {"term":"Portability","definition":"Moving to another insurer while carrying eligible policy history."},
   {"term":"Premium","definition":"The amount paid to keep an insurance policy active."},
-  {"term":"Policy wording","definition":"The document that sets out what a policy covers and excludes."}
+  {"term":"Policy wording","definition":"The document that sets out what a policy covers and excludes."},
+  {"term":"Add-on","definition":"Optional extra cover with its own fixed price, added to the main plan."},
+  {"term":"Maternity cover","definition":"Cover for pregnancy and childbirth costs, usually after a waiting period."},
+  {"term":"Cashless hospitals","definition":"Network hospitals where the insurer can pay eligible bills directly."}
 ]

@@ -120,6 +120,7 @@
     sourceTitle: Renewal, Grace Period and Portability
     sourceVersion: "2026.1"
 - id: followup-turn
+  followUpOf: free-look
   question: And what if I filed a claim during that time?
   asUser: neha
   policyContext: POL-HF-25-001207

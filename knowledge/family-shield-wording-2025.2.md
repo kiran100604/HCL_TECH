@@ -4,11 +4,14 @@ docType: POLICY_WORDING
 productLine: HEALTH
 plan: BG-FS
 version: "2025.2"
-effectiveDate: NOT IN SPEC
+effectiveDate: 2025-07-01
 supersededOn: 2026-03-31
 audience: CUSTOMER
 ---
 # Family Shield Policy Wording
 
 ## Waiting periods
-Family Shield wording version 2025.2 applies to policies started before 1 April 2026 and is superseded on 31 March 2026. A pre-existing condition declared when buying this Family Shield policy is covered only after 36 months, or three years, of continuous cover. Priya Nair's Family Shield policy began on 22 October 2025, so this is the wording version relevant to her policy. A condition declared at purchase does not become eligible merely because the policy is still active; the full waiting period must pass. Check the policy start date and the condition declaration before explaining this rule. This section does not specify an initial illness waiting period, accidents, exclusions beyond this waiting rule, or a general claim decision. Those details are NOT IN SPEC for this version and must not be inferred from the later wording.
+This Family Shield wording applies to policies started before 1 April 2026. Pre-existing conditions, meaning conditions you declared at purchase, are covered after 36 months (3 years) of continuous cover. An initial waiting period of 30 days also applies to illness claims. The 30-day initial waiting period does not apply to accidents.
+
+## Exclusions
+Under Family Shield wording 2025.2, consumables are deducted from the payable amount. Claims for a pre-existing condition declared at purchase are not payable until 36 months of continuous cover are complete. No claim can exceed the sum insured.
