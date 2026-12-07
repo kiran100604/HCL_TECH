@@ -95,7 +95,26 @@ function Detail() {
         <Facts p={p} />
         {p.nominee && <p>Nominee: {p.nominee.name} ({p.nominee.relationship}), {p.nominee.sharePct}%</p>}
       </div>
-      <p>
+      {p.status === 'ACTIVE' && (
+        <section className="stack" aria-label="Health cards">
+          <h2>Health cards</h2>
+          <div className="health-cards">
+            {p.members.map((m) => (
+              <div className="health-card" key={m.memberId}>
+                <p className="health-card-brand">SecureShield · {p.planName}</p>
+                <p><strong>{m.name}</strong> ({label(m.relationship)})</p>
+                <p>Policy {p.policyNo}</p>
+                <p>Cover {formatLakh(p.sumInsured)} · valid till {formatDate(p.endDate)}</p>
+                <p className="field-hint">Synthetic demo card</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      <button type="button" className="btn btn-secondary no-print" onClick={() => window.print()}>
+        Print or save as PDF
+      </button>
+      <p className="no-print">
         <Link to={`/ask?policy=${p.id}`}>Ask a question about this policy’s wording</Link>
       </p>
       {cancel.data && <p className="alert alert-warn">Policy cancelled. Refund: {formatINR(cancel.data.refund)}.</p>}

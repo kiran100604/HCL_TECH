@@ -13,6 +13,7 @@
 | Not found instead of guessing | Similarity thresholds, plus a check for named places and a list of specific topics (a list, so not exhaustive) |
 | PII masked before logging or calling a model | `common/masker.py` (PAN, mobile, email, UPI, card), used by `ai/gateway.py` and `ai/log.py` |
 | Claim authority limits; a person decides | `claim/router.py` (`decide`); blocked attempts are audited |
+| Uploaded claim files are downloadable by claim staff only, and audited | `claim/router.py` (`download`) |
 | Underwriting rules | `underwriting/engine.py` |
 | One payment and one policy per proposal | `payment/router.py` plus database unique constraints |
 | Customers see only their own records | Owner filter in each query; another customer's record returns "not found" |
@@ -32,7 +33,6 @@
 
 ## Known limitations
 
-- Claim staff see which documents were received but cannot open the files.
 - The pre-existing-condition check relies on the condition the customer selects on the claim.
 - Payment does not require KYC status "Verified".
 - Referred proposals have no underwriter queue.

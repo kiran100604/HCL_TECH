@@ -67,6 +67,19 @@ export function toErrorBody(status: number, data: unknown): ErrorBody {
   }
 }
 
+/** Saves a protected file. A plain link can't send the bearer token. */
+export async function downloadFile(path: string, filename: string): Promise<void> {
+  const res = await fetch(path, { headers: { Authorization: `Bearer ${authStore.getToken() ?? ''}` } })
+  if (!res.ok) throw new ApiError(res.status, toErrorBody(res.status, null))
+  const url = URL.createObjectURL(await res.blob())
+  const link = document.createElement('a')
+  link.href = url
+  const served = /filename="?([^";]+)/.exec(res.headers.get('Content-Disposition') ?? '')?.[1]
+  link.download = served ?? filename
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
 /**
  * The one fetch wrapper. Adds the bearer token, parses JSON, maps errors to ApiError,
  * and logs the user out on 401. `path` always starts with `/api`.

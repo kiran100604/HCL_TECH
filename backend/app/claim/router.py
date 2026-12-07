@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import Field
 from sqlalchemy import Connection
 
@@ -85,7 +86,7 @@ def view(conn: Connection, claim_id: int) -> dict:
                      FROM claim c JOIN policy pol ON pol.id = c.policy_id JOIN plan p ON p.id = pol.plan_id
                      JOIN policy_member m ON m.id = c.member_id LEFT JOIN app_user u ON u.id = c.decided_by
                      WHERE c.id = :id""", id=claim_id)
-    docs = all_rows(conn, "SELECT id, type, status FROM claim_document WHERE claim_id = :c ORDER BY id", c=claim_id)
+    docs = all_rows(conn, "SELECT id, type, status, file_path FROM claim_document WHERE claim_id = :c ORDER BY id", c=claim_id)
     events = all_rows(conn, "SELECT at, status, label FROM claim_event WHERE claim_id = :c ORDER BY id", c=claim_id)
     return {"id": r["id"], "claimNo": r["claim_no"], "policyId": r["policy_id"], "policyNo": r["policy_no"],
             "planName": r["plan_name"], "memberName": r["member_name"], "hospital": r["hospital"],
@@ -93,7 +94,8 @@ def view(conn: Connection, claim_id: int) -> dict:
             "status": r["status"], "eligibility": r["eligibility"], "routedTo": r["routed_to"],
             "decision": r["decision"], "decisionNote": r["decision_note"], "decidedBy": r["decided_name"],
             "decidedAt": r["decided_at"].isoformat() if r["decided_at"] else None,
-            "documents": [dict(x) for x in docs],
+            "documents": [{"id": x["id"], "type": x["type"], "status": x["status"], "hasFile": bool(x["file_path"])}
+                          for x in docs],
             "events": [{"at": e["at"].replace(tzinfo=None).isoformat(), "status": e["status"], "label": e["label"]}
                        for e in events]}
 
@@ -189,6 +191,18 @@ def upload(claim_id: int, type: str = Form(...), file: UploadFile = File(...),
         who = "senior claims manager" if result["routedTo"] == "SENIOR_CLAIMS_MANAGER" else "claims officer"
         _event(conn, claim_id, "ELIGIBILITY_CHECK", f"Eligibility checked; waiting for a {who} to decide")
     return view(conn, claim_id)
+
+
+@router.get("/staff/claims/{claim_id}/documents/{document_id}")
+def download(claim_id: int, document_id: int, user: CurrentUser = Depends(staff_only),
+             conn: Connection = Depends(get_conn)) -> FileResponse:
+    row = one(conn, "SELECT file_path FROM claim_document WHERE id = :d AND claim_id = :c", d=document_id, c=claim_id)
+    path = UPLOADS / row["file_path"] if row and row["file_path"] else None      # server-chosen name from upload
+    if path is None or not path.is_file():
+        raise not_found("Document")
+    audit(conn, user.id, "CLAIM_DOCUMENT_VIEWED", "claim_document", document_id)
+    # Always a download, never rendered in the page: the file came from a customer.
+    return FileResponse(path, filename=path.name, media_type="application/octet-stream")
 
 
 @router.get("/staff/claims")

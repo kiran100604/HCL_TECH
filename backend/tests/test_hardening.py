@@ -4,6 +4,7 @@ import pytest
 from app.ai.advisor import GUARANTEE_RE, parse_rules
 from app.ai.ingest import parse
 from tests.test_ai import advise, ask, no_model  # noqa: F401 - fixture: never call a paid model
+from tests.test_journey import login
 
 
 @pytest.mark.parametrize("message, ages", [
@@ -57,3 +58,21 @@ def test_pdf_is_split_by_heading(tmp_path):
     meta, sections = parse(pdf)
     assert meta["title"] == "Sample"
     assert sections == [("Waiting periods", "Covered after 24 months."), ("Exclusions", "Consumables are not paid.")]
+
+
+def test_only_claim_staff_can_download_a_claim_document(client):
+    neha = login(client, "neha.kulkarni@example.com")
+    policy = next(p for p in client.get("/api/policies", headers=neha).json() if p["policyNo"] == "POL-HF-25-001207")
+    member = client.get(f"/api/policies/{policy['id']}", headers=neha).json()["members"][0]
+    claim = client.post("/api/claims", headers=neha, json={
+        "policyId": policy["id"], "memberId": member["memberId"], "hospital": "City Hospital", "mode": "CASHLESS",
+        "admissionDate": "2026-11-23", "estimate": 1000}).json()
+    after = client.post(f"/api/claims/{claim['id']}/documents", headers=neha, data={"type": "ID_CARD"},
+                        files={"file": ("id.txt", b"synthetic id")}).json()
+    doc = next(x for x in after["documents"] if x["type"] == "ID_CARD")
+    assert doc["hasFile"]
+    url = f"/api/staff/claims/{claim['id']}/documents/{doc['id']}"
+    got = client.get(url, headers=login(client, "sunil.pawar@secureshield.example"))
+    assert got.status_code == 200 and got.content == b"synthetic id"
+    assert client.get(url, headers=neha).status_code == 403
+    assert client.get(url).status_code == 401

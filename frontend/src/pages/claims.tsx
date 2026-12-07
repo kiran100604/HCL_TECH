@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { downloadFile } from '../api/client'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import {
   createClaim, decideClaim, getClaim, getClaims, getPolicies, getStaffClaims, uploadClaimDocument,
@@ -350,7 +351,22 @@ function Review() {
         <h2>Documents</h2>
         <ul className="plain-list">
           {claim.data.documents.map((d) => (
-            <li key={d.id}>{label(d.type)} <Status value={d.status} /></li>
+            <li className="row-between" key={d.id}>
+              <span>{label(d.type)} <Status value={d.status} /></span>
+              {d.hasFile && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-small"
+                  onClick={() =>
+                    downloadFile(`/api/staff/claims/${id}/documents/${d.id}`, `${claim.data.claimNo}-${d.type}`).catch(() =>
+                      window.alert('Could not download this document.'),
+                    )
+                  }
+                >
+                  Download
+                </button>
+              )}
+            </li>
           ))}
         </ul>
       </div>

@@ -1115,3 +1115,11 @@ select {
 .claim-steps li {
   margin-bottom: 0.75rem;
 }
+
+.health-cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.health-card { border: 2px solid currentColor; border-radius: 12px; padding: 1rem; break-inside: avoid; }
+.health-card p { margin: 0.25rem 0; }
+.health-card-brand { font-weight: 700; }
+@media print {
+  .top-bar, .site-footer, .skip-link, .btn, .no-print { display: none !important; }
+}

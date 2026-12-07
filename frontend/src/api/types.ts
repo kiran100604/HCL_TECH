@@ -337,6 +337,7 @@ export interface ClaimDocument {
   id: number
   type: string
   status: DocStatus
+  hasFile?: boolean
 }
 export interface ClaimEvent {
   at: string

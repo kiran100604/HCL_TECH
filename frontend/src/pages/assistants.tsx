@@ -198,6 +198,14 @@ function Advice({ reply }: { reply: AdvisorResponse }) {
           </Link>
         </article>
       ))}
+      {reply.recommendations.length > 1 && (
+        <Link
+          className="btn btn-primary"
+          to={`/compare?codes=${reply.recommendations.map((r) => r.planId).join(',')}&members=${membersParam(reply.members)}&cover=${reply.coverAmount ?? ''}`}
+        >
+          Compare these {reply.recommendations.length} plans
+        </Link>
+      )}
       {reply.excludedPlans.length > 0 && (
         <div className="card">
           <h2>Left out</h2>
