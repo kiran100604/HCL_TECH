@@ -41,6 +41,7 @@ class NomineeIn(ApiModel):
     name: str = Field(min_length=2, max_length=100)
     relationship: str = Field(min_length=2, max_length=40)
     dob: dt.date | None = None
+    share_pct: int = Field(100, ge=1, le=100)
 
 
 class AddressIn(ApiModel):
@@ -88,6 +89,7 @@ def view(conn: Connection, row) -> dict:
                      "conditionOther": m["condition_other"], "sinceYear": m["since_year"]} for m in members],
         "nominee": None if not row["nominee_name"] else {
             "name": row["nominee_name"], "relationship": row["nominee_relationship"],
+            "sharePct": row["nominee_share_pct"],
             "dob": row["nominee_dob"].isoformat() if row["nominee_dob"] else None},
         "address": None if not row["address_line1"] else {
             "line1": row["address_line1"], "city": row["address_city"], "pinCode": row["address_pin"]},
@@ -139,6 +141,8 @@ def update(proposal_id: int, body: UpdateIn, user: CurrentUser = Depends(custome
             raise validation(f"members.{i}.dob", "Date of birth can't be in the future.")
         if m.has_condition and m.condition is None:
             raise validation(f"members.{i}.condition", "Choose the condition.")
+    if body.nominee.share_pct != 100:
+        raise validation("nominee.sharePct", "With one nominee the share must be 100%.")
     execute(conn, "DELETE FROM proposal_member WHERE proposal_id = :p", p=proposal_id)
     for m in body.members:
         execute(conn, """
@@ -151,9 +155,9 @@ def update(proposal_id: int, body: UpdateIn, user: CurrentUser = Depends(custome
     # Any change resets the underwriting result: it must be submitted again.
     execute(conn, """
         UPDATE proposal SET status = 'DRAFT', uw_reasons = '[]', next_step = NULL, nominee_name = :nn,
-               nominee_relationship = :nr, nominee_dob = :nd, address_line1 = :l, address_city = :c,
+               nominee_relationship = :nr, nominee_dob = :nd, nominee_share_pct = :ns, address_line1 = :l, address_city = :c,
                address_pin = :pin, updated_at = now() WHERE id = :p""",
-            p=row["id"], nn=body.nominee.name, nr=body.nominee.relationship, nd=body.nominee.dob,
+            p=row["id"], nn=body.nominee.name, nr=body.nominee.relationship, nd=body.nominee.dob, ns=body.nominee.share_pct,
             l=body.address.line1, c=body.address.city, pin=body.address.pin_code)
     return view(conn, _row(conn, proposal_id, user))
 

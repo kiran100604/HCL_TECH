@@ -60,7 +60,9 @@ function ProposalForm({ proposal }: { proposal: Proposal }) {
   const [members, setMembers] = useState(() => blankMembers(proposal))
   const [nominee, setNominee] = useState({ name: proposal.nominee?.name ?? '', relationship: proposal.nominee?.relationship ?? '' })
   const [address, setAddress] = useState(proposal.address ?? { line1: '', city: '', pinCode: '' })
+  const [sharePct, setSharePct] = useState('100')
   const [accepted, setAccepted] = useState(false)
+  const [readWording, setReadWording] = useState(false)
 
   const change = (i: number, patch: Partial<ProposalMember>) =>
     setMembers((all) => all.map((m, j) => (j === i ? { ...m, ...patch } : m)))
@@ -80,7 +82,7 @@ function ProposalForm({ proposal }: { proposal: Proposal }) {
 
   const submit = useMutation({
     mutationFn: async () => {
-      await updateProposal(proposal.id, { members, nominee: { ...nominee, dob: null as unknown as string }, address })
+      await updateProposal(proposal.id, { members, nominee: { ...nominee, dob: null as unknown as string, sharePct: Number(sharePct) }, address })
       return submitProposal(proposal.id)
     },
     onSuccess: (result) => {
@@ -151,6 +153,7 @@ function ProposalForm({ proposal }: { proposal: Proposal }) {
           <TextField label="Nominee name" required value={nominee.name} onChange={(name) => setNominee({ ...nominee, name })} />
           <TextField label="Nominee relationship" required value={nominee.relationship} onChange={(relationship) => setNominee({ ...nominee, relationship })} />
         </div>
+        <TextField label="Nominee share (%)" type="number" required value={sharePct} onChange={setSharePct} error={errors['nominee.sharePct']} />
         <TextField label="Address" required value={address.line1} onChange={(line1) => setAddress({ ...address, line1 })} />
         <div className="grid-2">
           <TextField label="City" required value={address.city} onChange={(city) => setAddress({ ...address, city })} />
@@ -162,8 +165,12 @@ function ProposalForm({ proposal }: { proposal: Proposal }) {
         <input type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
         I confirm the health details are true. Wrong or missing details can affect a claim.
       </label>
+      <label className="checkbox">
+        <input type="checkbox" required checked={readWording} onChange={(e) => setReadWording(e.target.checked)} />
+        I have read the policy wording, including the exclusions and waiting periods.
+      </label>
       {submit.isError && <FormError message={isApiError(submit.error) ? submit.error.message : 'Something went wrong.'} />}
-      <button className="btn btn-primary" disabled={submit.isPending || !accepted}>
+      <button className="btn btn-primary" disabled={submit.isPending || !accepted || !readWording}>
         {submit.isPending ? 'Checking…' : 'Submit for underwriting'}
       </button>
     </form>

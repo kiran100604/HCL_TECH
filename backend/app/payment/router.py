@@ -11,6 +11,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Header
 from sqlalchemy import Connection
 
+from app.common import clock
 from app.common.api_model import ApiModel
 from app.common.audit import audit
 from app.common.errors import ApiError, not_found, validation
@@ -58,7 +59,7 @@ def pay(body: PaymentIn, idempotency_key: str | None = Header(None, alias="Idemp
         raise validation("Idempotency-Key", "An Idempotency-Key header is required.")
     key = f"{user.id}:{key}"
     # Lock first, so a concurrent request with the same key waits here and then sees the committed result.
-    proposal = one(conn, """SELECT pr.id, pr.status, q.total FROM proposal pr JOIN quote q ON q.id = pr.quote_id
+    proposal = one(conn, """SELECT pr.id, pr.status, q.total, q.valid_till FROM proposal pr JOIN quote q ON q.id = pr.quote_id
                             WHERE pr.id = :p AND pr.customer_id = :me FOR UPDATE OF pr""",
                    p=body.proposal_id, me=user.id)
     if proposal is None:
@@ -70,6 +71,8 @@ def pay(body: PaymentIn, idempotency_key: str | None = Header(None, alias="Idemp
         raise ApiError(409, "PROPOSAL_NOT_ACCEPTED", "Only an accepted proposal can be paid.")
     if scalar(conn, "SELECT 1 FROM payment WHERE proposal_id = :p AND status = 'SUCCESS'", p=body.proposal_id):
         raise ApiError(409, "ALREADY_PAID", "This proposal is already paid. See My policies.")
+    if proposal["valid_till"] < clock.today():
+        raise ApiError(409, "CONFLICT", "This quote has expired. Please get a new quote.")
     result = gateway.charge(body.method, body.upi_id, body.card_number, body.bank_code)
     payment_id = scalar(conn, """
         INSERT INTO payment (proposal_id, idempotency_key, method, payer_ref_masked, amount, status, gateway_ref, failure_reason)

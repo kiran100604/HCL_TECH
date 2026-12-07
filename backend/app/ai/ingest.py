@@ -1,4 +1,9 @@
-"""Ingest knowledge/*.md: front matter -> metadata, one chunk per `##` section, local MiniLM embeddings."""
+"""Ingest knowledge/*.md and *.pdf, then embed with local MiniLM.
+
+Markdown: front matter is the metadata, one chunk per `##` section.
+PDF: metadata is in a `.yaml` file of the same name; its optional `sections` list names the heading lines.
+Without that list, each page is one chunk.
+"""
 from __future__ import annotations
 
 import datetime as dt
@@ -37,7 +42,25 @@ def to_vector(values: list[float]) -> str:
     return "[" + ",".join(f"{v:.7f}" for v in values) + "]"
 
 
+def parse_pdf(path: Path) -> tuple[dict, list[tuple[str, str]]]:
+    from pypdf import PdfReader
+    meta = yaml.safe_load(path.with_suffix(".yaml").read_text(encoding="utf-8"))
+    pages = [(page.extract_text() or "").strip() for page in PdfReader(path).pages]
+    headings = set(meta.get("sections") or [])
+    if not headings:
+        return meta, [(f"Page {n}", text) for n, text in enumerate(pages, 1) if text]
+    sections: list[tuple[str, list[str]]] = []
+    for line in "\n".join(pages).splitlines():
+        if line.strip() in headings:
+            sections.append((line.strip(), []))
+        elif sections:
+            sections[-1][1].append(line.strip())
+    return meta, [(name, " ".join(lines).strip()) for name, lines in sections if any(lines)]
+
+
 def parse(path: Path) -> tuple[dict, list[tuple[str, str]]]:
+    if path.suffix.lower() == ".pdf":
+        return parse_pdf(path)
     text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     _, front, body = text.split("---\n", 2)
     meta = yaml.safe_load(front)
@@ -51,7 +74,10 @@ def parse(path: Path) -> tuple[dict, list[tuple[str, str]]]:
 
 
 def ingest_file(conn: Connection, path: Path, force: bool = False) -> bool:
-    checksum = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    content_bytes = path.read_bytes()
+    if path.suffix.lower() == ".pdf":
+        content_bytes += path.with_suffix(".yaml").read_bytes()      # a metadata change re-indexes too
+    checksum = hashlib.sha256(content_bytes.replace(b"\r\n", b"\n")).hexdigest()
     existing = one(conn, "SELECT id, checksum FROM knowledge_document WHERE source_file = :f", f=path.name)
     if existing and existing["checksum"] == checksum and not force:
         return False
@@ -76,7 +102,7 @@ def ingest_file(conn: Connection, path: Path, force: bool = False) -> bool:
 
 def ingest_all(force: bool = False) -> int:
     changed = 0
-    for path in sorted(KNOWLEDGE_DIR.glob("*.md")):
+    for path in sorted([*KNOWLEDGE_DIR.glob("*.md"), *KNOWLEDGE_DIR.glob("*.pdf")]):
         with get_engine().begin() as conn:
             changed += ingest_file(conn, path, force)
     log.info("Knowledge ingestion: %s document(s) (re)indexed", changed)

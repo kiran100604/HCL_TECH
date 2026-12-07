@@ -217,6 +217,7 @@ export interface Nominee {
   name: string
   relationship: string
   dob: string
+  sharePct?: number
 }
 export interface Address {
   line1: string

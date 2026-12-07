@@ -24,6 +24,7 @@ NO_PROMISE_ANSWER = ("A claims officer decides each claim against your policy wo
                      "the result. Ask me about waiting periods, exclusions or documents, or contact customer care.")
 CLAIM_OUTCOME_RE = re.compile(
     r"\b(will|would|is|can you|do you)\b.*\b(my|our|this)\b.*\b(claims?)\b.*\b(paid|pay|approved?|accepted|covered)\b"
+    r"|\bwill\b[^.?]*\b(pay|approve|reimburse)\b[^.?]*\b(my|our)\b"
     r"|\bguarantee|\bevery claim\b|\ball (my|our) claims\b", re.IGNORECASE)
 # Words that name something specific. If the question uses one and no retrieved text does, we don't have the answer.
 STOPWORDS = {"I", "What", "Which", "Who", "How", "Does", "Do", "Can", "Is", "Are", "Will", "Would", "My", "If", "And",
@@ -42,6 +43,14 @@ SYSTEM_PROMPT = (
     "paid. Be brief and plain.")
 
 CLAIM_TYPO_RE = re.compile(r"\b(?:clain|calim|cliam|claom|caim)(?=s?\b|ed\b|ing\b)", re.IGNORECASE)
+TYPOS = [(re.compile(r"\b(?:wating|waitng|watiing|wiating)\b", re.I), "waiting"),
+         (re.compile(r"\b(?:documnts?|docments?|documets?)\b", re.I), "documents")]
+# Subjects customers ask about by name. If the question uses one (any case) and no retrieved text does,
+# the documents don't answer it, however similar the rest of the sentence looks.
+SPECIFIC_TOPICS = re.compile(
+    r"\b(dental|dentist|teeth|optical|spectacles|abroad|overseas|international|outside india|singapore|dubai|usa|"
+    r"london|maternity|pregnan|ayurved|homeopath|cosmetic|ambulance|mental|psychiatr|vaccin|ivf|infertility|"
+    r"obesity|lasik|organ donor|day ?care|home treatment|hearing aid|pet)", re.I)
 CONVERSATIONS: dict[str, list[str]] = {}
 LAST_DOCUMENT: dict[str, str] = {}
 SIBLING_WINDOW = 0.3       # extractive mode also quotes a close section of the same document
@@ -126,7 +135,9 @@ def _staff_only_is_closer(conn: Connection, vector: list[float], best_allowed: f
 def _unknown_names(question: str, chunks: list[dict]) -> list[str]:
     words = re.findall(r"\b[A-Z][a-zA-Z]{3,}\b", question)
     corpus = " ".join(f"{c['title']} {c['section']} {c['chunk_text']}" for c in chunks).lower()
-    return [w for w in words if w not in STOPWORDS and w.lower() not in corpus]
+    names = [w for w in words if w not in STOPWORDS and w.lower() not in corpus]
+    topics = [t for t in SPECIFIC_TOPICS.findall(question) if not re.search(rf"\b{re.escape(t)}", corpus, re.I)]
+    return names + topics
 
 
 def _not_found(conversation_id: str, scope: dict, audience: str, mode: str) -> dict:
@@ -141,6 +152,8 @@ def ask(conn: Connection, user: CurrentUser | None, question: str, policy_id: in
     audience = "STAFF" if user and user.role != "CUSTOMER" else "CUSTOMER"
     audiences = ["CUSTOMER", "STAFF"] if audience == "STAFF" else ["CUSTOMER"]
     question = CLAIM_TYPO_RE.sub("claim", question)       # one misspelling must not change which rules are found
+    for pattern, word in TYPOS:
+        question = pattern.sub(word, question)
     scope = resolve_scope(conn, user, question, policy_id, plan_code)
     mode = "GENERATIVE" if gateway.model_configured() else "EXTRACTIVE"
     if CLAIM_OUTCOME_RE.search(question):          # decided in code, before any retrieval or model call

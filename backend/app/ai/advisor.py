@@ -19,7 +19,16 @@ CITIES = ["pune", "mumbai", "delhi", "bengaluru", "bangalore", "chennai", "hyder
 RELATIONS = [("SPOUSE", r"wife|husband|spouse|partner"), ("SON", r"son"), ("DAUGHTER", r"daughter"),
              ("FATHER", r"father"), ("MOTHER", r"mother")]
 SERIOUS_RE = re.compile(r"cancer|heart|kidney|hiv|stroke|bypass", re.I)
-GUARANTEE_RE = re.compile(r"guarantee|definitely|for sure|surely|100 ?%|\bwill\b[^.?]*\b(pay|paid|cover|approve)", re.I)
+# "a plan that will cover me" is a request, not a question about whether a claim will be paid.
+GUARANTEE_RE = re.compile(r"guarantee|definitely|for sure|surely|100 ?%|^\s*will\b[^.?]*\b(pay|paid|cover|approve)"
+                          r"|\bwill (it|this|they|you)\b[^.?]*\b(pay|cover|approve)"
+                          r"|\bwill\b[^.?]*\bclaims?\b[^.?]*\b(paid|covered|approved)", re.I)
+AGE_LIST = r"(\d{1,2}(?:\s*(?:,|and|&)\s*\d{1,2}\b)*)\b(?!\s*(?:lakh|lac|k\b)|,\d)"
+GROUPS = [(("SON", "SON", "SON", "SON"), r"kids|children|child|kid|sons"),
+          (("DAUGHTER",) * 4, r"daughters"), (("FATHER", "MOTHER"), r"parents")]
+# If one of these words appears but no age was read for it, ask instead of pricing a smaller family.
+MENTIONS = [(("SPOUSE",), r"wife|husband|spouse"), (("SON", "DAUGHTER"), r"sons?|daughters?|kids?|child|children"),
+            (("FATHER", "MOTHER"), r"parents|father|mother")]
 
 EXTRACT_SCHEMA = {
     "type": "object", "additionalProperties": False,
@@ -55,6 +64,16 @@ def parse_rules(message: str) -> dict:
 
     def add(rel: str, age: str) -> None:
         members.append({"relationship": rel, "age": int(age)})
+
+    couple = re.search(r"\b(?:wife|husband|spouse|partner) and (?:i|me)\b[^0-9]{0,12}?(\d{1,2})\s*(?:and|&|,)\s*(\d{1,2})\b", t)
+    if couple:                                   # "my wife and I are 33 and 35"
+        add("SPOUSE", couple.group(1))
+        add("SELF", couple.group(2))
+        t = t[:couple.start()] + " " + t[couple.end():]
+    for rels, words in GROUPS:                   # "two kids aged 6 and 8", "my parents are 62 and 60"
+        for m in re.finditer(rf"\b(?:{words})\b(?:\s+(?:are|is|aged|ages?|who are))*[\s,(:]*{AGE_LIST}", t):
+            for rel, age in zip(rels, re.findall(r"\d+", m.group(1))):
+                add(rel, age)
 
     me = re.search(r"\b(?:i am|i'm|im|me|myself|self)\b[^0-9]{0,12}?(\d{1,2})\b(?!\s*(?:lakh|k\b)|,\d)", t)
     if me:
@@ -147,6 +166,12 @@ def advise(conn: Connection, message: str, conversation_id: str, profile: dict |
             need["members"] = [{"relationship": "SELF", "age": profile["age"]}] + need["members"]
     CONVERSATIONS[conversation_id] = need
 
+    unread = False
+    if mode == "RULES" and need["intent"] != "COVERAGE_GUARANTEE":
+        read = {m["relationship"] for m in found.get("members", [])}
+        unread = any(re.search(rf"\b(?:{words})\b", message, re.I) and not read.intersection(rels)
+                     for rels, words in MENTIONS)
+
     notes = []
     if SERIOUS_RE.search(message) or any(m["age"] > 65 for m in need.get("members", []) if m["relationship"] not in ("SON", "DAUGHTER")):
         notes.append("Because of the age or health condition mentioned, underwriting may refer or decline the proposal.")
@@ -170,6 +195,8 @@ def advise(conn: Connection, message: str, conversation_id: str, profile: dict |
         missing.append("the cover amount (INR 5, 10 or 20 lakh)")
     if not need.get("city"):
         missing.append("your city or PIN code")
+    if unread:
+        missing.insert(0, "the age of everyone to be covered, in one message (I couldn't read them all)")
     if missing:
         return _response(conversation_id, mode, need, notes=notes,
                          clarifyingQuestion="Could you tell me " + "; ".join(missing) + "?")
