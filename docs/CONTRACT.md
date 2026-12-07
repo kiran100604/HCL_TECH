@@ -1,4 +1,4 @@
-# SecureShield: Shared Contract (v1)
+# SecureShield: Shared Contract (v1.1, updated end of Phase 1 backend)
 
 Every agent builds against this file. It is the only source of truth for paths, ports, JSON shapes,
 enums, seed logins and file ownership. **Only the Main agent edits it.** If you need a change, write it
@@ -19,7 +19,7 @@ report the difference, don't silently change shapes.
 | Path | Owner | Others may |
 |---|---|---|
 | `backend/**` (except the two files below) | Main | read only |
-| `backend/db/02_seed.sql` | Agent C | read only |
+| `backend/db/03_seed.sql` | Agent C | read only |
 | `backend/app/data/glossary.json` | Agent C | read only |
 | `frontend/**` | Agent B | read only |
 | `knowledge/**` | Agent C | read only |
@@ -46,16 +46,16 @@ Because the paths are disjoint, merges must be conflict-free. If you touch a fil
 | Item | Value |
 |---|---|
 | Backend stack | Python 3.11, FastAPI, Pydantic v2, SQLAlchemy 2 + psycopg2, pgvector, `fastembed` (local ONNX `all-MiniLM-L6-v2`, 384-dim, no torch), Anthropic/OpenAI SDK behind one gateway, PyJWT, bcrypt, `cryptography` (AES-GCM), `jsonschema`, pytest. Deps in `backend/requirements.txt` |
-| Backend run | `cd backend && uvicorn app.main:app --port 8080 --reload` (uses the repo `.venv`) |
-| Schema and seed | Plain SQL: `backend/db/01_schema.sql` (Main), `backend/db/02_seed.sql` (Agent C). Postgres runs both from `/docker-entrypoint-initdb.d` on a fresh volume. Reset = `docker compose down -v && docker compose up -d db` |
+| Backend run | `cd backend && ../.venv/Scripts/python -m uvicorn app.main:app --port 8080 --reload` (Windows; `../.venv/bin/python` elsewhere). Tests: `cd backend && ../.venv/Scripts/python -m pytest`. Health: `GET /api/health` |
+| Schema and seed | Plain SQL run by Postgres from `/docker-entrypoint-initdb.d` on a fresh volume, in this order: `backend/db/01_schema.sql` (Main), `02_reference.sql` (Main: insurers, plans, rating tables, add-ons, wording rules), `03_seed.sql` (Agent C: users, personas, policies, claims). Reset = `docker compose down -v && docker compose up -d db` |
 | Backend | `http://localhost:8080`, all routes under `/api`, OpenAPI at `/docs` |
 | Frontend dev | `http://localhost:5173`, Vite proxies `/api` → `http://localhost:8080` |
-| DB | Postgres 16 + pgvector, `localhost:5432`, db `secureshield`, user `secureshield`, password from `DB_PASSWORD` (default `secureshield`) |
-| Business date | `2026-11-25` (property `app.business-date`). All "today" logic uses it. |
+| DB | Postgres 16 + pgvector, **host port `5433`** (5432 is often taken by a local Postgres), db `secureshield`, user `secureshield`, password from `DB_PASSWORD` (default `secureshield`) |
+| Business date | `2026-11-25` (env `BUSINESS_DATE`). All "today" logic uses it. |
 | Auth | `Authorization: Bearer <jwt>`, 60 min expiry. JWT claims: `sub` (user id), `role`, `name` |
 | Money | Whole rupees as JSON **numbers** (e.g. `21417`). The frontend formats with `en-IN` grouping (`₹21,417`, `₹1,12,500`). The frontend never computes premiums. |
 | Dates | ISO `YYYY-MM-DD` strings |
-| Sum insured values | `500000`, `1000000`, `1500000`, `2000000`, `2500000` (5L–25L; above 20L only triggers underwriting referral) |
+| Sum insured values | `500000`, `1000000`, `2000000` (spec: 5, 10 or 20 lakh). A value above 20L prices as `NOT_RATED_IN_DEMO` with an "underwriter" message; other values are `NOT_OFFERED`. |
 
 ---
 
@@ -95,7 +95,7 @@ Every non-2xx response:
 ```
 
 Codes used: `VALIDATION_FAILED` (400), `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `AUTHORITY_EXCEEDED` (403),
-`NOT_FOUND` (404, also for other people's data), `CONFLICT` (409), `PROPOSAL_NOT_ACCEPTED` (409),
+`NOT_FOUND` (404, also for other people's data), `CONFLICT` (409), `NOT_QUOTABLE` (409, saving a quote whose pricing status isn't OK), `PROPOSAL_NOT_ACCEPTED` (409),
 `ALREADY_PAID` (409), `DUPLICATE_PAN` (409), `DUPLICATE_USER` (409), `RATE_LIMITED` (429), `AI_UNAVAILABLE` (503).
 
 Lists that page: `?page=0&size=20` → `{ "items": [...], "page": 0, "size": 20, "total": 57 }`.
@@ -134,8 +134,8 @@ When `status` is `NOT_OFFERED` or `NOT_RATED_IN_DEMO`, every number is `null` an
 {
   "code": "BG-FS", "name": "Family Shield", "insurer": "Bluecrest General",
   "copayPct": 0, "roomRentRule": "Any room", "pedWaitingMonths": 24,
-  "restoration": "Once a year", "maternity": "Not covered", "cashlessHospitals": 9800, "csrPct": 96,
-  "popular": true,
+  "restoration": "Once a year", "hasRestoration": true, "maternity": "Not covered", "hasMaternity": false,
+  "cashlessHospitals": 9800, "csrPct": 96, "popular": true,
   "pricing": { "...PremiumBreakdown..." }
 }
 ```
@@ -155,17 +155,18 @@ When `status` is `NOT_OFFERED` or `NOT_RATED_IN_DEMO`, every number is `null` an
 | GET | `/api/me` | any | → `Me` |
 
 `Me = {id, fullName, email, mobileMasked, role, kycStatus: "VERIFIED"|"PENDING", mobileVerified, panMasked, authorityLimit}`
+(`kycStatus`, `mobileVerified`, `panMasked` only for customers. KYC is `PENDING` after registration and becomes `VERIFIED` when the OTP is verified.)
 (`authorityLimit`: 100000 for CLAIMS_OFFICER, `null` = unlimited for SENIOR_CLAIMS_MANAGER, absent for others.)
 
 ### Catalogue and quotes
 | | Path | Who | Request → Response |
 |---|---|---|---|
-| GET | `/api/plans?members=SELF:35,SPOUSE:33,SON:6&cover=1000000&pin=411013&sort=PREMIUM\|CASHLESS\|CSR&filter=NO_COPAY,MATERNITY,RESTORATION` | P | → `PlanCard[]` (pricing present when members+cover given) |
+| GET | `/api/plans?members=SELF:35,SPOUSE:33,SON:6&cover=1000000&pin=411013&sort=PREMIUM\|CASHLESS\|CSR\|WAIT&filter=NO_COPAY,MATERNITY,RESTORATION` | P | → `PlanCard[]` (pricing present when members+cover given) |
 | GET | `/api/plans/compare?codes=BG-FS,OI-CP&members=...&cover=...` | P | → `{ plans: PlanCard[] }` (max 3) |
-| POST | `/api/quotes/preview` | P | `{planCode, sumInsured, members: Member[], addons: AddonCode[]}` → `PremiumBreakdown` |
+| POST | `/api/quotes/preview` | P | `{planCode, sumInsured, members: Member[], addons: AddonCode[], pinCode?}` → `PremiumBreakdown` |
 | GET | `/api/addons` | P | → `[{code, name, price, description}]` |
-| POST | `/api/quotes` | C | same body as preview → `{quoteRef, validTill, breakdown: PremiumBreakdown}` |
-| GET | `/api/quotes/{ref}` | C | → same |
+| POST | `/api/quotes` | P (token optional) | same body as preview → `201 {quoteRef, validTill, expired, breakdown: PremiumBreakdown}`. Anonymous quotes have no owner; pass `quoteRef` to register to attach it. Ref format `FS-10L-2026-1125` (plan, cover, business date), `-2`, `-3`… if taken. 409 `NOT_QUOTABLE` if not priceable |
+| GET | `/api/quotes/{ref}` | P / C | → same. An owned quote is visible only to its owner (404 otherwise) |
 | GET | `/api/glossary` | P | → `[{term, definition}]` |
 
 "What changed" cue: the frontend calls `/quotes/preview` before and after a change and shows `after.total - before.total`
@@ -211,7 +212,7 @@ Same `Idempotency-Key` returns the stored `Payment` (HTTP 200) with no second ch
 ### Claims
 | | Path | Who | Request → Response |
 |---|---|---|---|
-| POST | `/api/claims` | C | `{policyId, memberId, hospital, admissionDate, mode, estimate, condition?, accident}` → `Claim` |
+| POST | `/api/claims` | C | `{policyId, memberId, hospital, hospitalCity?, admissionDate, mode, estimate, nonPayableItems?: [{category: "CONSUMABLES", amount}], condition?, accident}` → `Claim`. The first live claim is numbered CL-26-0388 (spec scenario 12) |
 | GET | `/api/claims` | C | → `Claim[]` (mine) |
 | GET | `/api/claims/{id}` | C, S | → `Claim` |
 | POST | `/api/claims/{id}/documents` multipart `type`, `file` | C | → `Claim` |
@@ -294,7 +295,7 @@ Metrics = {
 | `meena.iyer@secureshield.example` | UNDERWRITER | Reviews referred proposals |
 | `admin@secureshield.example` | ADMIN | Plans, rating tables, knowledge documents, metrics |
 
-Source: spec §3.12 "Demo accounts". Exact persona facts (names, DOBs, members, conditions, hospitals, amounts) are whatever the spec says;
+Source: spec §3.12 "Demo accounts". Seed claims are CL-26-0389 to CL-26-0392; **CL-26-0388 is not seeded**: it is created live in the demo (scenario 12) and gets that number from the claim sequence. Exact persona facts (names, DOBs, members, conditions, hospitals, amounts) are whatever the spec says;
 Agent C records them in `docs/SEED_DATA.md`.
 
 ---

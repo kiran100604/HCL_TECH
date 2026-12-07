@@ -1,0 +1,26 @@
+# SecureShield local stack.
+#   Database only (dev):  docker compose up -d db
+#   Reset demo data:      docker compose down -v && docker compose up -d db
+# Postgres runs backend/db/*.sql in name order on a fresh volume:
+#   01_schema.sql -> 02_reference.sql -> 03_seed.sql
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: secureshield-db
+    environment:
+      POSTGRES_DB: secureshield
+      POSTGRES_USER: secureshield
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secureshield}
+    ports:
+      - "5433:5432"   # host 5433: 5432 is often taken by a local Postgres
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./backend/db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U secureshield -d secureshield"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  dbdata:
