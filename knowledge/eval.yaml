@@ -57,7 +57,7 @@
   question: What should I give the hospital for a cashless admission?
   asUser: anonymous
   policyContext: null
-  planCode: BG-FS
+  planCode: null
   expect:
     answerable: true
     mustContain: ["health card", "doctor's advice", "cost estimate", "discharge summary"]

@@ -37,7 +37,7 @@ export function PlanCard({ card, compareChecked, onToggleCompare, breakdownHref 
               <span className="price-amount" data-testid={`premium-${card.code}`}>
                 {formatINR(p.planPremium!)}
               </span>{' '}
-              <span className="muted">a year</span>
+              <span className="price-unit">a year</span>
             </p>
             {p.total !== null && (
               <p className="price-sub">

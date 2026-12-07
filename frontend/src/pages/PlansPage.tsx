@@ -99,25 +99,6 @@ export function PlansPage() {
         </fieldset>
       </div>
 
-      <div className="compare-bar" aria-live="polite">
-        <span>
-          {selected.length} of {MAX_COMPARE} plans selected to compare
-        </span>
-        {selected.length >= 2 ? (
-          <Link className="btn btn-secondary" to={compareHref}>
-            Compare selected ({selected.length})
-          </Link>
-        ) : (
-          <span className="muted">Tick 2 or 3 plans to compare them side by side.</span>
-        )}
-        {limitMessage && (
-          <p className="alert alert-warn" role="alert">
-            <span aria-hidden="true">⚠ </span>
-            {limitMessage}
-          </p>
-        )}
-      </div>
-
       {plans.isPending ? (
         <Loading label="Loading plans…" />
       ) : plans.isError ? (
@@ -142,6 +123,25 @@ export function PlansPage() {
           ))}
         </div>
       )}
+
+      <div className="compare-bar" aria-live="polite">
+        <span>
+          {selected.length} of {MAX_COMPARE} plans selected to compare
+        </span>
+        {selected.length >= 2 ? (
+          <Link className="btn btn-secondary" to={compareHref}>
+            Compare selected ({selected.length})
+          </Link>
+        ) : (
+          <span className="muted">Tick 2 or 3 plans to compare them side by side.</span>
+        )}
+        {limitMessage && (
+          <p className="alert alert-warn" role="alert">
+            <span aria-hidden="true">⚠ </span>
+            {limitMessage}
+          </p>
+        )}
+      </div>
     </div>
   )
 }

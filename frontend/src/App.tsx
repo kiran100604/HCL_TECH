@@ -8,26 +8,13 @@ import { BreakdownPage } from './pages/BreakdownPage'
 import { ComparePage } from './pages/ComparePage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
-import {
-  AccountPage,
-  AdminMetricsPage,
-  AdvisorPage,
-  AskPage,
-  BuyPage,
-  ClaimDetailPage,
-  ClaimsPage,
-  DemoPage,
-  NewClaimPage,
-  NoAccessPage,
-  NotFoundPage,
-  PayPage,
-  PoliciesPage,
-  PolicyDetailPage,
-  ProposalResultPage,
-  StaffAgentsPage,
-  StaffClaimDetailPage,
-  StaffClaimsPage,
-} from './pages/Placeholders'
+import { AdminMetricsPage, DemoPage } from './pages/admin'
+import { AdvisorPage, AskPage } from './pages/assistants'
+import { BuyPage, PayPage, ProposalResultPage } from './pages/buy'
+import { ClaimDetailPage, ClaimsPage, NewClaimPage, StaffClaimDetailPage, StaffClaimsPage } from './pages/claims'
+import { AccountPage } from './pages/MyInsurance'
+import { NoAccessPage, NotFoundPage, StaffAgentsPage } from './pages/Placeholders'
+import { PoliciesPage, PolicyDetailPage } from './pages/policies'
 import { PlansPage } from './pages/PlansPage'
 import { RegisterPage, VerifyOtpPage } from './pages/RegisterPage'
 
@@ -44,7 +31,7 @@ export function AppRoutes() {
         <Route path="register/verify" element={<VerifyOtpPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="account" element={<AccountPage />} />
-        {/* Phase 2: buy, policy, claims, ask (placeholders for now) */}
+        {/* Phase 2: buy, policy, claims, ask */}
         <Route path="buy/:quoteRef" element={<BuyPage />} />
         <Route path="proposals/:id/result" element={<ProposalResultPage />} />
         <Route path="pay/:proposalId" element={<PayPage />} />

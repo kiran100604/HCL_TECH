@@ -10,7 +10,7 @@ import { safeNext } from '../lib/nav'
 
 export function LoginPage() {
   const [params] = useSearchParams()
-  const next = safeNext(params.get('next'))
+  const next = safeNext(params.get('next') ?? '/account')
   const { signIn } = useAuth()
   const { continueJourney, hasPending } = useContinueJourney()
   const [loginId, setLoginId] = useState('')

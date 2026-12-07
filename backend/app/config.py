@@ -31,6 +31,15 @@ class Settings(BaseSettings):
     ai_api_key: str = ""
     ai_model: str = "claude-sonnet-5-5"
     ai_timeout_seconds: float = 8.0
+    ai_endpoint: str = ""            # Azure OpenAI only
+    ai_api_version: str = "2024-10-21"
+
+    # Retrieval thresholds (MiniLM cosine), calibrated on knowledge/eval.yaml
+    rag_t_low: float = 0.30
+    rag_t_high: float = 0.50
+    rag_keyword_weight: float = 0.25
+    rag_min_similarity: float = 0.18     # keyword overlap alone never makes an answer
+    ingest_on_startup: bool = True
 
     cors_origins: str = "http://localhost:5173"
 

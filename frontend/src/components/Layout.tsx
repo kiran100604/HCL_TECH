@@ -17,10 +17,10 @@ function AccountArea() {
   if (!token)
     return (
       <div className="account">
-        <Link to="/login" className="btn btn-ghost">
+        <Link to="/login" className="btn btn-nav">
           Sign in
         </Link>
-        <Link to="/register" className="btn btn-primary">
+        <Link to="/register" className="btn btn-nav">
           Register
         </Link>
       </div>
@@ -37,7 +37,7 @@ function AccountArea() {
       {me && me.role === 'CUSTOMER' && <KycBadge status={me.kycStatus} />}
       <button
         type="button"
-        className="btn btn-ghost"
+        className="btn btn-nav"
         onClick={() => {
           signOut()
           navigate('/')
@@ -50,18 +50,29 @@ function AccountArea() {
 }
 
 export function Layout() {
+  const { token } = useAuth()
   return (
     <div className="app">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="site-header">
-        <div className="container header-row">
+      <header className="global-nav">
+        <div className="wrap global-row">
+          <nav className="main-nav" aria-label="Main">
+            <ul>
+              {(token ? [{ to: '/account', label: 'My insurance' }, ...NAV] : NAV).map((n) => (
+                <li key={n.to}>
+                  <NavLink to={n.to}>{n.label}</NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <AccountArea />
+        </div>
+      </header>
+      <div className="sub-nav">
+        <div className="wrap sub-row">
           <Link to="/" className="logo" aria-label="SecureShield home">
-            <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-              <path d="M16 2 4 7v8c0 7.5 5.1 13.6 12 15 6.9-1.4 12-7.5 12-15V7z" fill="currentColor" />
-              <path d="m11 16 4 4 7-8" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
             SecureShield
           </Link>
           <span className="badge badge-demo" title="All people, plans and amounts are invented for this demo.">
@@ -72,23 +83,16 @@ export function Layout() {
               Mock API
             </span>
           )}
-          <AccountArea />
+          <Link to="/" className="btn btn-primary btn-small sub-cta">
+            Get a quote
+          </Link>
         </div>
-        <nav className="container main-nav" aria-label="Main">
-          <ul>
-            {NAV.map((n) => (
-              <li key={n.to}>
-                <NavLink to={n.to}>{n.label}</NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </header>
-      <main id="main" className="container main" tabIndex={-1}>
+      </div>
+      <main id="main" className="main" tabIndex={-1}>
         <Outlet />
       </main>
       <footer className="site-footer">
-        <div className="container">
+        <div className="wrap">
           <p>
             <strong>SecureShield</strong> is a hackathon demo. All plans, insurers, premiums, people and policy terms are
             fictional and for exercise purposes only. They are not insurance, legal or financial advice.

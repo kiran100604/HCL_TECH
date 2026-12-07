@@ -18,7 +18,7 @@ export type Condition =
   | 'HIV'
   | 'OTHER'
 export type ProposalStatus = 'DRAFT' | 'ACCEPTED' | 'REFERRED' | 'DECLINED'
-export type PaymentMethod = 'UPI' | 'CARD'
+export type PaymentMethod = 'UPI' | 'CARD' | 'NETBANKING'
 export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED'
 export type PolicyStatus = 'ACTIVE' | 'CANCELLED' | 'EXPIRED'
 export type ClaimMode = 'CASHLESS' | 'REIMBURSEMENT'
@@ -234,6 +234,10 @@ export interface Proposal {
   reasons: Reason[]
   nextStep: string | null
   amountDue: number | null
+  planCode?: PlanCode
+  planName?: string
+  sumInsured?: number
+  quoteMembers?: Member[]
   members: ProposalMember[]
   nominee: Nominee | null
   address: Address | null
@@ -256,6 +260,7 @@ export interface PaymentRequest {
   method: PaymentMethod
   upiId?: string
   cardNumber?: string
+  bankCode?: string
 }
 export interface Payment {
   paymentId: number
@@ -284,10 +289,12 @@ export interface PolicySummary {
   freeLookEnd: string
   renewalInDays: number
   members: PolicyMember[]
+  insurer?: string
+  displayStatus?: PolicyStatus | 'STARTS_LATER'
 }
 export interface PolicyDetail extends PolicySummary {
-  breakdown: PremiumBreakdown
-  nominee: Nominee
+  addons?: { code: string; name: string; price: number }[]
+  nominee: { name: string; relationship: string; sharePct: number } | null
 }
 export interface CancelPreview {
   eligible: boolean
@@ -311,6 +318,8 @@ export interface CreateClaimRequest {
   estimate: number
   condition?: string
   accident: boolean
+  nonPayableItems?: { category: 'CONSUMABLES'; amount: number }[]
+  hospitalCity?: string
 }
 export interface EligibilityReason {
   code: string
@@ -338,6 +347,8 @@ export interface Claim {
   claimNo: string
   policyId: number
   policyNo: string
+  planName?: string
+  decisionNote?: string | null
   memberName: string
   hospital: string
   admissionDate: string
@@ -386,6 +397,7 @@ export interface ResolvedScope {
 }
 export interface KnowledgeAnswerOk {
   fallback: false
+  mode?: 'GENERATIVE' | 'EXTRACTIVE'
   conversationId: string
   answer: string
   confidence: Confidence
@@ -425,6 +437,8 @@ export interface ExcludedPlan {
 }
 export interface AdvisorResponseOk {
   fallback: false
+  mode?: 'GENERATIVE' | 'RULES'
+  notes?: string[]
   conversationId: string
   intent: AdvisorIntent
   interpretedRequirement: string | null
@@ -466,6 +480,7 @@ export interface AiInteraction {
   sources: unknown
   latencyMs: number
   fallback: boolean
+  outcome?: string
   createdAt: string
 }
 /** The contract lists these endpoints without a response shape; kept loose until it does. */

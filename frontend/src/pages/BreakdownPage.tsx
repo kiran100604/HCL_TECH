@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { createQuote, getAddons, membersToParam, previewQuote, qs } from '../api/endpoints'
 import type { AddonCode, FamilyType, PremiumBreakdown, QuoteRequest } from '../api/types'
 import { useAuth } from '../auth/authState'
+import { ClaimRules } from '../components/ClaimRules'
 import { ErrorPanel, Loading } from '../components/common'
 import { Term } from '../components/Term'
 import { COVER_OPTIONS, isValidCover } from '../lib/cover'
@@ -174,11 +175,15 @@ export function BreakdownPage() {
 
   if (!members)
     return (
-      <div>
-        <h1>Premium breakdown</h1>
+      <div className="breakdown-page">
         <p>
-          We need to know who to cover first. <Link to="/">Get a quick quote</Link>.
+          <Link to="/plans">← All plans</Link>
         </p>
+        <h1>Plan details</h1>
+        <p className="lead">
+          To see your price and buy, tell us who to cover. <Link to="/">Get a quick quote</Link>.
+        </p>
+        <ClaimRules code={code} />
       </div>
     )
 
@@ -262,17 +267,29 @@ export function BreakdownPage() {
               ))
             )}
           </fieldset>
+        </aside>
+      </div>
+
+      <ClaimRules code={code} />
+
+      <div className="buy-bar">
+        <div className="wrap buy-row">
           {buy.isError && <ErrorPanel error={buy.error} />}
+          <div className="buy-summary">
+            {b?.status === 'OK' && b.total !== null && (
+              <strong aria-hidden="true">{formatINR(b.total)} for 1 year</strong>
+            )}
+            {!token && <span className="field-hint">You’ll create an account or sign in next. Your choices are kept.</span>}
+          </div>
           <button
             type="button"
-            className="btn btn-primary btn-block"
+            className="btn btn-primary"
             onClick={onBuy}
             disabled={!b || b.status !== 'OK' || buy.isPending}
           >
             {buy.isPending ? 'Saving your quote…' : 'Buy this plan'}
           </button>
-          {!token && <p className="field-hint">You’ll create an account or sign in next. Your choices are kept.</p>}
-        </aside>
+        </div>
       </div>
     </div>
   )

@@ -7,6 +7,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import Connection
 
+from app.claim.engine import OFFICER_LIMIT
+from app.common import clock
 from app.common.api_model import ApiModel
 from app.common.errors import ApiError, not_found, validation
 from app.common.money import to_int, to_number
@@ -148,6 +150,25 @@ def compare(codes: str, members: str | None = None, cover: int | None = None, co
     if missing:
         raise not_found(f"Plan {missing[0]}")
     return CompareOut(plans=[by_code[c] for c in wanted])
+
+
+@router.get("/plans/{code}/claim-rules")
+def claim_rules(code: str, conn: Connection = Depends(get_conn)) -> dict:
+    """The claim rules of the wording on sale today: the same rows the claim engine reads."""
+    rows = all_rows(conn, """
+        SELECT p.name, i.name AS insurer, p.copay_pct, p.room_rent_rule, w.version, w.initial_wait_days,
+               w.ped_wait_months, w.non_payable_categories
+        FROM plan p JOIN insurer i ON i.id = p.insurer_id JOIN plan_wording w ON w.plan_id = p.id
+        WHERE p.code = :code AND p.status = 'ACTIVE' AND w.effective_from <= :today
+          AND (w.superseded_on IS NULL OR w.superseded_on >= :today)
+        ORDER BY w.effective_from DESC LIMIT 1""", code=code.upper(), today=clock.today())
+    if not rows:
+        raise not_found(f"Plan {code}")
+    r = rows[0]
+    return {"planName": r["name"], "insurer": r["insurer"], "version": r["version"],
+            "initialWaitDays": r["initial_wait_days"], "pedWaitMonths": r["ped_wait_months"],
+            "nonPayable": list(r["non_payable_categories"]), "copayPct": to_number(r["copay_pct"]),
+            "roomRentRule": r["room_rent_rule"], "officerLimit": int(OFFICER_LIMIT)}
 
 
 @router.get("/addons", response_model=list[AddonInfo], response_model_by_alias=True)

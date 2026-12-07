@@ -28,6 +28,10 @@ cd backend
 
 API: http://localhost:8080/api, interactive docs at http://localhost:8080/docs.
 
+Frontend, in a second terminal: `cd frontend; npm install; npm run dev` (http://localhost:5173).
+
+AI: works without a key using rules and local document search. Set `AI_API_KEY` in `.env` to use a model.
+
 Reset all demo data: `docker compose down -v; docker compose up -d db`.
 
 ## Tests
@@ -51,4 +55,4 @@ docs/      design, contract, spec, evidence
 
 ## Demo accounts
 
-Password `Demo@1234` for every account; see `docs/CONTRACT.md` §7 (available once the seed data is loaded).
+Password `Demo@1234` for every account; one-click logins at http://localhost:5173/demo. See `docs/DEMO_SCRIPT.md`.
