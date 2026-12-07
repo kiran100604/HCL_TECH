@@ -4,6 +4,8 @@ import { useAuth } from '../auth/authState'
 import { KycBadge } from './common'
 
 const NAV = [
+  { to: '/claim', label: 'Claim' },
+  { to: '/claim-check', label: 'Will it pay?' },
   { to: '/plans', label: 'Plans' },
   { to: '/ask', label: 'Ask SecureShield' },
   { to: '/advisor', label: 'Advisor' },

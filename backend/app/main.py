@@ -11,7 +11,9 @@ from app.admin.router import router as admin_router
 from app.ai.ingest import ingest_all
 from app.ai.router import router as ai_router
 from app.catalog.router import router as catalog_router
+from app.claim.guide import router as guide_router
 from app.claim.router import router as claim_router
+from app.claim.simulator import router as simulator_router
 from app.common import errors
 from app.common.masker import install_logging
 from app.config import get_settings
@@ -46,6 +48,8 @@ app.include_router(proposal_router)
 app.include_router(payment_router)
 app.include_router(policy_router)
 app.include_router(claim_router)
+app.include_router(simulator_router)
+app.include_router(guide_router)
 app.include_router(ai_router)
 app.include_router(admin_router)
 

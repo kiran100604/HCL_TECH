@@ -138,3 +138,46 @@
 .site-footer .wrap { max-width: 1024px; }
 
 .demo-fill { margin-bottom: 1rem; }
+
+/* ---------- Claim simulator ---------- */
+.try-claim { display: inline-block; margin-top: 1.5rem; background: var(--parchment); border-radius: 999px; padding: 12px 22px; text-decoration: none; }
+.main > .claim-check { max-width: 764px; }
+.claim-check h1 { font-size: 2.5rem; }
+.stories { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 1rem; }
+.stories .btn[aria-pressed='true'] { background: var(--brand); color: #fff; }
+.claim-check input[type='range'] { width: 100%; accent-color: var(--brand); }
+.claim-check form { margin-bottom: 2.5rem; }
+.claim-check form .checkbox { margin-right: 1.5rem; }
+.outcome { border-top: 1px solid var(--line); padding: 24px 0; }
+.outcome h3 { margin-bottom: 0; }
+.outcome-amount { text-align: right; margin: 0; }
+.outcome-amount strong { display: block; font-size: 1.9rem; line-height: 1.2; }
+.meter { height: 8px; border-radius: 999px; background: var(--bad-soft); overflow: hidden; margin: 12px 0; }
+.meter span { display: block; height: 100%; background: var(--good); transition: width 0.25s; }
+.checks { list-style: none; padding: 0; }
+.checks li { display: flex; gap: 0.6rem; margin-bottom: 0.5rem; }
+.checks li > span:first-child { font-weight: 700; width: 1rem; flex: none; }
+.check-yes > span:first-child { color: var(--good); }
+.check-no > span:first-child { color: var(--bad); }
+.check-less > span:first-child { color: var(--warn); }
+
+/* ---------- Claim help ---------- */
+.claim-check .grid-2 { align-items: end; }
+.verdict { border-radius: var(--radius); padding: 24px; background: var(--parchment); margin-bottom: 2rem; }
+.verdict h2 { margin-bottom: 0.4rem; }
+.verdict-yes { background: var(--good-soft); }
+.verdict-no { background: var(--bad-soft); }
+.claim-result h2 { margin-top: 2rem; }
+.claim-result .verdict h2 { margin-top: 0; }
+
+/* Signed-in menu stays on one line: the KYC badge already shows on My insurance. */
+@media (min-width: 701px) {
+  .top-bar .account .badge { display: none; }
+  .top-row { flex-wrap: nowrap; gap: 0.75rem; }
+  .top-bar .main-nav ul { gap: 1.1rem; }
+  .top-bar .account { flex-wrap: nowrap; white-space: nowrap; }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .demo-tag { display: none; }
+  .top-row { flex-wrap: wrap; }
+}

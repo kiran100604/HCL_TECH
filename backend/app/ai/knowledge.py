@@ -41,6 +41,7 @@ SYSTEM_PROMPT = (
     "answerable to false. Cite the evidence ids you used. Never say or predict whether a specific claim will be "
     "paid. Be brief and plain.")
 
+CLAIM_TYPO_RE = re.compile(r"\b(?:clain|calim|cliam|claom|caim)(?=s?\b|ed\b|ing\b)", re.IGNORECASE)
 CONVERSATIONS: dict[str, list[str]] = {}
 LAST_DOCUMENT: dict[str, str] = {}
 SIBLING_WINDOW = 0.3       # extractive mode also quotes a close section of the same document
@@ -139,6 +140,7 @@ def ask(conn: Connection, user: CurrentUser | None, question: str, policy_id: in
     settings = get_settings()
     audience = "STAFF" if user and user.role != "CUSTOMER" else "CUSTOMER"
     audiences = ["CUSTOMER", "STAFF"] if audience == "STAFF" else ["CUSTOMER"]
+    question = CLAIM_TYPO_RE.sub("claim", question)       # one misspelling must not change which rules are found
     scope = resolve_scope(conn, user, question, policy_id, plan_code)
     mode = "GENERATIVE" if gateway.model_configured() else "EXTRACTIVE"
     if CLAIM_OUTCOME_RE.search(question):          # decided in code, before any retrieval or model call

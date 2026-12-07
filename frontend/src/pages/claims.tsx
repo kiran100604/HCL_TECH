@@ -70,6 +70,8 @@ function NewClaim() {
   return <ClaimForm policies={active} />
 }
 
+const DECLARED = ['HYPERTENSION', 'DIABETES', 'ASTHMA', 'THYROID', 'HEART_DISEASE', 'KIDNEY_DISEASE', 'CANCER', 'HIV', 'OTHER']
+
 function ClaimForm({ policies }: { policies: PolicySummary[] }) {
   const navigate = useNavigate()
   const client = useQueryClient()
@@ -77,14 +79,19 @@ function ClaimForm({ policies }: { policies: PolicySummary[] }) {
   const first = policies.find((p) => p.id === Number(params.get('policy'))) ?? policies[0]!
   const [policyId, setPolicyId] = useState(first.id)
   const policy = policies.find((p) => p.id === policyId) ?? first
-  const [memberId, setMemberId] = useState(first.members[0]?.memberId ?? 0)
+  const [memberId, setMemberId] = useState(
+    first.members.find((m) => m.memberId === Number(params.get('member')))?.memberId ?? first.members[0]?.memberId ?? 0,
+  )
   const [hospital, setHospital] = useState('')
-  const [admissionDate, setAdmissionDate] = useState('2026-11-23')
-  const [mode, setMode] = useState<ClaimMode>('CASHLESS')
-  const [estimate, setEstimate] = useState('')
-  const [consumables, setConsumables] = useState('')
-  const [condition, setCondition] = useState('')
-  const [accident, setAccident] = useState(false)
+  const [admissionDate, setAdmissionDate] = useState(params.get('date') ?? '2026-11-23')
+  const [mode, setMode] = useState<ClaimMode>(params.get('mode') === 'REIMBURSEMENT' ? 'REIMBURSEMENT' : 'CASHLESS')
+  const [estimate, setEstimate] = useState(params.get('estimate') ?? '')
+  const [consumables, setConsumables] = useState(params.get('consumables') ?? '')
+  const [condition, setCondition] = useState(() => {
+    const c = params.get('condition') ?? ''
+    return DECLARED.includes(c) ? c : ''
+  })
+  const [accident, setAccident] = useState(params.get('condition') === 'ACCIDENT')
 
   const create = useMutation({
     mutationFn: () =>
@@ -153,7 +160,7 @@ function ClaimForm({ policies }: { policies: PolicySummary[] }) {
           <label htmlFor="condition">Is this for a condition declared at purchase?</label>
           <select id="condition" value={condition} onChange={(e) => setCondition(e.target.value)}>
             <option value="">No</option>
-            {['HYPERTENSION', 'DIABETES', 'ASTHMA', 'THYROID', 'OTHER'].map((c) => (
+            {DECLARED.map((c) => (
               <option key={c} value={c}>{c === 'OTHER' ? 'Yes: other declared condition' : `Yes: ${label(c)}`}</option>
             ))}
           </select>

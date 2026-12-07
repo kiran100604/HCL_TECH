@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { membersToParam, qs } from '../api/endpoints'
 import { PlanBrowser } from '../components/PlanBrowser'
 import type { Member, Relationship } from '../api/types'
@@ -76,6 +76,12 @@ export function HomePage() {
         <p className="lead">
           See your premium and the exact claim rules before you share anything. We ask you to sign in only when you buy.
         </p>
+        <Link className="try-claim" to="/claim">
+          <strong>Need to claim?</strong> Start here →
+        </Link>{' '}
+        <Link className="try-claim" to="/claim-check">
+          <strong>Will it pay?</strong> Test a hospital bill against every plan →
+        </Link>
       </section>
 
       <section className="quote-band" id="quote">

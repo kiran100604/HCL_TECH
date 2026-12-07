@@ -107,3 +107,9 @@ def test_eval_case(client, case):
     if expect["sourceTitle"]:
         assert (out["sources"][0]["documentTitle"], out["sources"][0]["version"]) == (
             expect["sourceTitle"], expect["sourceVersion"]), out["sources"]
+
+
+@pytest.mark.parametrize("question", ["how can i claim this policy ?", "how can i clain this policy ?"])
+def test_how_to_claim_gets_claim_steps_not_refunds(client, question):
+    r = ask(client, question, planCode="OI-CB")
+    assert r["sources"][0]["section"] == "How to make a claim", r

@@ -13,6 +13,8 @@ import { AdvisorPage, AskPage } from './pages/assistants'
 import { BuyPage, PayPage, ProposalResultPage } from './pages/buy'
 import { ClaimDetailPage, ClaimsPage, NewClaimPage, StaffClaimDetailPage, StaffClaimsPage } from './pages/claims'
 import { AccountPage } from './pages/MyInsurance'
+import { ClaimCheckPage } from './pages/ClaimCheck'
+import { ClaimHelpPage } from './pages/ClaimHelp'
 import { NoAccessPage, NotFoundPage, StaffAgentsPage } from './pages/Placeholders'
 import { PoliciesPage, PolicyDetailPage } from './pages/policies'
 import { PlansPage } from './pages/PlansPage'
@@ -27,6 +29,8 @@ export function AppRoutes() {
         <Route path="plans" element={<PlansPage />} />
         <Route path="plans/:code" element={<BreakdownPage />} />
         <Route path="compare" element={<ComparePage />} />
+        <Route path="claim" element={<ClaimHelpPage />} />
+        <Route path="claim-check" element={<ClaimCheckPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="register/verify" element={<VerifyOtpPage />} />
         <Route path="login" element={<LoginPage />} />
