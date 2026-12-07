@@ -7,8 +7,6 @@ const NAV = [
   { to: '/plans', label: 'Plans' },
   { to: '/ask', label: 'Ask SecureShield' },
   { to: '/advisor', label: 'Advisor' },
-  { to: '/policies', label: 'My policies' },
-  { to: '/claims', label: 'My claims' },
 ]
 
 function AccountArea() {
@@ -20,7 +18,7 @@ function AccountArea() {
         <Link to="/login" className="btn btn-nav">
           Sign in
         </Link>
-        <Link to="/register" className="btn btn-nav">
+        <Link to="/register" className="btn btn-primary btn-small">
           Register
         </Link>
       </div>
@@ -56,8 +54,19 @@ export function Layout() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="global-nav">
-        <div className="wrap global-row">
+      <header className="top-bar">
+        <div className="wrap top-row">
+          <Link to="/" className="logo" aria-label="SecureShield home">
+            SecureShield
+          </Link>
+          <span className="demo-tag" title="All people, plans and amounts are invented for this demo.">
+            Synthetic demo data
+          </span>
+          {USE_MOCKS && (
+            <span className="badge badge-mock" title="VITE_USE_MOCKS=true: answers come from src/api/mock, not the backend.">
+              Mock API
+            </span>
+          )}
           <nav className="main-nav" aria-label="Main">
             <ul>
               {(token ? [{ to: '/account', label: 'My insurance' }, ...NAV] : NAV).map((n) => (
@@ -70,24 +79,6 @@ export function Layout() {
           <AccountArea />
         </div>
       </header>
-      <div className="sub-nav">
-        <div className="wrap sub-row">
-          <Link to="/" className="logo" aria-label="SecureShield home">
-            SecureShield
-          </Link>
-          <span className="badge badge-demo" title="All people, plans and amounts are invented for this demo.">
-            Synthetic demo data
-          </span>
-          {USE_MOCKS && (
-            <span className="badge badge-mock" title="VITE_USE_MOCKS=true: answers come from src/api/mock, not the backend.">
-              Mock API
-            </span>
-          )}
-          <Link to="/" className="btn btn-primary btn-small sub-cta">
-            Get a quote
-          </Link>
-        </div>
-      </div>
       <main id="main" className="main" tabIndex={-1}>
         <Outlet />
       </main>

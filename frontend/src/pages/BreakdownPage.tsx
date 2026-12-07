@@ -6,6 +6,7 @@ import type { AddonCode, FamilyType, PremiumBreakdown, QuoteRequest } from '../a
 import { useAuth } from '../auth/authState'
 import { ClaimRules } from '../components/ClaimRules'
 import { ErrorPanel, Loading } from '../components/common'
+import { Progress } from '../components/Progress'
 import { Term } from '../components/Term'
 import { COVER_OPTIONS, isValidCover } from '../lib/cover'
 import { formatFactor, formatINR, formatLakh, formatLakhShort, formatSignedINR } from '../lib/format'
@@ -192,6 +193,7 @@ export function BreakdownPage() {
 
   return (
     <div className="breakdown-page">
+      <Progress step={2} />
       <p>
         <Link to={backHref}>← Back to plans</Link>
       </p>

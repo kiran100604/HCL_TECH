@@ -29,7 +29,8 @@ export function ClaimRules({ code }: { code: string }) {
           <span>Conditions you declared when buying.</span>
         </li>
       </ul>
-      <h3>What reduces the amount paid</h3>
+      <details className="more">
+        <summary>What reduces the amount paid</summary>
       <ul>
         {r.nonPayable.length > 0 && <li>Not paid at all: {r.nonPayable.join(', ').toLowerCase()}.</li>}
         <li>{r.copayPct > 0 ? `You pay ${r.copayPct}% of every claim yourself.` : 'No co-payment on this plan.'}</li>
@@ -37,10 +38,12 @@ export function ClaimRules({ code }: { code: string }) {
         <li>Total claims cannot exceed your cover amount.</li>
         <li>The policy must be active on the admission date.</li>
       </ul>
-      <h3>How to claim, step by step</h3>
+      </details>
+      <details className="more" open>
+        <summary>How to claim, step by step</summary>
       <ol className="claim-steps">
         <li>
-          <strong>Tell us.</strong> Sign in, open My claims and choose Raise a claim. Give the patient, hospital, admission
+          <strong>Tell us.</strong> Sign in, open My insurance and choose Raise a claim on your policy. Give the patient, hospital, admission
           date, cashless or reimbursement, and the estimated cost.
         </li>
         <li>
@@ -55,6 +58,7 @@ export function ClaimRules({ code }: { code: string }) {
           manager above that, within three working days of a complete file.
         </li>
       </ol>
+      </details>
     </section>
   )
 }

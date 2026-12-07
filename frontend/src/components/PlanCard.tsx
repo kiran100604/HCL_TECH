@@ -59,9 +59,9 @@ export function PlanCard({ card, compareChecked, onToggleCompare, breakdownHref 
       <dl className="facts">
         <div>
           <dt>
-            <Term name="room rent limit">Room rent</Term>
+            <Term name="pre-existing disease">Existing-condition wait</Term>
           </dt>
-          <dd>{card.roomRentRule}</dd>
+          <dd>{monthsLabel(card.pedWaitingMonths)}</dd>
         </div>
         <div>
           <dt>
@@ -80,35 +80,40 @@ export function PlanCard({ card, compareChecked, onToggleCompare, breakdownHref 
         </div>
         <div>
           <dt>
-            <Term name="pre-existing disease">Existing-condition wait</Term>
-          </dt>
-          <dd>{monthsLabel(card.pedWaitingMonths)}</dd>
-        </div>
-        <div>
-          <dt>
-            <Term name="restoration">Restoration</Term>
-          </dt>
-          <dd>{card.restoration}</dd>
-        </div>
-        <div>
-          <dt>
-            <Term name="maternity cover">Maternity</Term>
-          </dt>
-          <dd>{card.maternity}</dd>
-        </div>
-        <div>
-          <dt>
             <Term name="cashless hospitals">Cashless hospitals</Term>
           </dt>
           <dd>{card.cashlessHospitals.toLocaleString('en-IN')}</dd>
         </div>
-        <div>
-          <dt>
-            <Term name="claim settlement ratio">Claims settled</Term>
-          </dt>
-          <dd>{card.csrPct}%</dd>
-        </div>
       </dl>
+      <details className="more">
+        <summary>More features</summary>
+        <dl className="facts">
+          <div>
+            <dt>
+              <Term name="room rent limit">Room rent</Term>
+            </dt>
+            <dd>{card.roomRentRule}</dd>
+          </div>
+          <div>
+            <dt>
+              <Term name="restoration">Restoration</Term>
+            </dt>
+            <dd>{card.restoration}</dd>
+          </div>
+          <div>
+            <dt>
+              <Term name="maternity cover">Maternity</Term>
+            </dt>
+            <dd>{card.maternity}</dd>
+          </div>
+          <div>
+            <dt>
+              <Term name="claim settlement ratio">Claims settled</Term>
+            </dt>
+            <dd>{card.csrPct}%</dd>
+          </div>
+        </dl>
+      </details>
 
       <footer className="plan-card-actions">
         <label className="checkbox">

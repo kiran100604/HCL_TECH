@@ -5,6 +5,7 @@ import { isApiError } from '../api/client'
 import { createPayment, createProposal, getProposal, submitProposal, updateProposal } from '../api/endpoints'
 import type { Condition, PaymentMethod, Proposal, ProposalMember } from '../api/types'
 import { ErrorPanel, Loading } from '../components/common'
+import { Progress } from '../components/Progress'
 import { FormError, TextField } from '../components/Field'
 import { formatINR, formatLakh } from '../lib/format'
 import { CUSTOMER, label } from './labels'
@@ -96,6 +97,7 @@ function ProposalForm({ proposal }: { proposal: Proposal }) {
 
   return (
     <form className="page-narrow stack" onSubmit={onSubmit}>
+      <Progress step={3} />
       <div className="row-between">
         <div>
           <h1>Your proposal</h1>
@@ -182,6 +184,7 @@ function Result() {
   const p = proposal.data
   return (
     <div className="page-narrow stack">
+      <Progress step={3} />
       <h1>Underwriting result</h1>
       <div className="card">
         <p>
@@ -269,6 +272,7 @@ function Pay() {
 
   return (
     <div className="page-narrow stack">
+      <Progress step={4} />
       <h1>Pay {formatINR(proposal.data.amountDue ?? 0)}</h1>
       <p>Sandbox payment: no real money. To see a failure use UPI fail@okbank or card 4000000000000002.</p>
       <div className="card">

@@ -15,6 +15,22 @@ import { validateRegister, type FieldErrors, type RegisterFields } from '../lib/
 
 const FIELD_ORDER: (keyof RegisterFields)[] = ['fullName', 'dob', 'mobile', 'email', 'pan', 'pinCode', 'city', 'password', 'consent']
 
+/** Invented details for demos. Mobile, email and PAN differ on every click so each account is new. */
+function demoDetails() {
+  const n = String(Date.now() % 100_000_000).padStart(8, '0')
+  const letter = (i: number) => String.fromCharCode(65 + ((Number(n) >> (i * 4)) % 26))
+  return {
+    fullName: 'Aisha Sharma',
+    dob: '1991-03-14',
+    mobile: `91${n}`,
+    email: `aisha.demo${n}@example.com`,
+    pan: `${letter(0)}${letter(1)}${letter(2)}P${letter(3)}${n.slice(-4)}${letter(4)}`,
+    pinCode: '411013',
+    city: 'Pune',
+    password: 'Demo@1234',
+  }
+}
+
 function Steps({ current }: { current: 1 | 2 | 3 }) {
   const steps = ['Account and KYC', 'Verify mobile', 'Choose plan and buy']
   return (
@@ -78,6 +94,14 @@ export function RegisterPage() {
     if (first) document.getElementById(`reg-${first}`)?.focus()
   }
 
+  function fillDemo() {
+    const demo = demoDetails()
+    setF((prev) => ({ ...prev, ...demo }))
+    setConfirm(demo.password)
+    setErrors({})
+    setFormError(null)
+  }
+
   function submit(e: FormEvent) {
     e.preventDefault()
     setFormError(null)
@@ -116,6 +140,12 @@ export function RegisterPage() {
         Already registered? <Link to="/login">Sign in</Link>.
       </p>
       <form className="card form" onSubmit={submit} noValidate>
+        <div className="row-actions demo-fill">
+          <button type="button" className="btn btn-secondary btn-small" onClick={fillDemo}>
+            Fill with demo data
+          </button>
+          <span className="field-hint">Made-up details. Password: Demo@1234</span>
+        </div>
         <FormError message={formError} />
         <TextField
           id="reg-fullName"

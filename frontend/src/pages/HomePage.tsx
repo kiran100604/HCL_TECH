@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { membersToParam, qs } from '../api/endpoints'
-import { useAuth } from '../auth/authState'
 import { PlanBrowser } from '../components/PlanBrowser'
 import type { Member, Relationship } from '../api/types'
 import { TextField } from '../components/Field'
@@ -31,7 +30,6 @@ const DEMO_FAMILY: Member[] = [
 
 export function HomePage() {
   const navigate = useNavigate()
-  const { token } = useAuth()
   const draft = quickQuoteDraft.get()
   const [rows, setRows] = useState<Row[]>(() =>
     draft?.members.length ? draft.members.map((m) => newRow(m.relationship, String(m.age))) : [newRow('SELF')],
@@ -73,41 +71,16 @@ export function HomePage() {
 
   return (
     <div className="home">
-      <section className="tile tile-hero">
+      <section className="intro">
         <h1>Health cover for your family, priced in the open</h1>
         <p className="lead">
-          Compare four plans side by side and see exactly how each premium is calculated. No sign-up needed for a quote.
+          See your premium and the exact claim rules before you share anything. We ask you to sign in only when you buy.
         </p>
-        <div className="hero-actions">
-          <a className="btn btn-primary" href="#browse">
-            Browse all plans
-          </a>
-          {token ? (
-            <Link className="btn btn-secondary" to="/account">
-              My insurance
-            </Link>
-          ) : (
-            <>
-              <Link className="btn btn-secondary" to="/login">
-                Sign in
-              </Link>
-              <Link className="btn btn-secondary" to="/register">
-                Create account
-              </Link>
-            </>
-          )}
-        </div>
-        <p className="muted">Browse and price freely. We ask you to sign in only when you buy.</p>
       </section>
 
-      <section className="tile" id="browse" aria-labelledby="browse-title">
-        <h2 id="browse-title">All plans, and when you can claim</h2>
-        <PlanBrowser />
-      </section>
-
-      <section className="tile tile-parchment" id="quote">
+      <section className="quote-band" id="quote">
         <form className="card quick-quote" onSubmit={submit} noValidate aria-labelledby="qq-title">
-          <h2 id="qq-title">Quick quote</h2>
+          <h2 id="qq-title">Get your price</h2>
           <fieldset>
             <legend>Who do you want to cover?</legend>
             <ul className="member-rows">
@@ -204,30 +177,9 @@ export function HomePage() {
         </form>
       </section>
 
-      <section className="tile tile-dark" aria-labelledby="why-title">
-        <h2 id="why-title">Know what you are buying.</h2>
-        <ul className="stats">
-          <li>
-            <strong>4</strong>
-            <span>plans from 3 insurers compared</span>
-          </li>
-          <li>
-            <strong>11,500+</strong>
-            <span>
-              hospitals, at most, for <Term name="cashless">cashless</Term> treatment
-            </span>
-          </li>
-          <li>
-            <strong>30 days</strong>
-            <span>
-              of <Term name="free-look period">free-look period</Term>
-            </span>
-          </li>
-          <li>
-            <strong>5%</strong>
-            <span>online discount</span>
-          </li>
-        </ul>
+      <section className="intro-plans" id="browse" aria-labelledby="browse-title">
+        <h2 id="browse-title">All plans, and when you can claim</h2>
+        <PlanBrowser />
       </section>
     </div>
   )

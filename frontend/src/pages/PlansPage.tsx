@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { getPlans, membersToParam, qs } from '../api/endpoints'
 import type { PlanFilter, PlanSort } from '../api/types'
 import { ErrorPanel, Loading } from '../components/common'
+import { Progress } from '../components/Progress'
 import { PlanCard } from '../components/PlanCard'
 import { Term } from '../components/Term'
 import { isValidCover } from '../lib/cover'
@@ -63,6 +64,7 @@ export function PlansPage() {
 
   return (
     <div className="plans-page">
+      <Progress step={1} />
       <div className="page-head">
         <h1>Plans</h1>
         {hasQuote ? (
@@ -124,7 +126,7 @@ export function PlansPage() {
         </div>
       )}
 
-      <div className="compare-bar" aria-live="polite">
+      <div className={`compare-bar${selected.length || limitMessage ? '' : ' is-idle'}`} aria-live="polite">
         <span>
           {selected.length} of {MAX_COMPARE} plans selected to compare
         </span>
